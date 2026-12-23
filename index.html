@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Muru — Finanças com olhar atento</title>
+  <meta name="description" content="Controle financeiro pessoal e compartilhado com olhar atento: radar inteligente, cartões, investimentos, tetos mensais e modo privacidade em um toque." />
+
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js 4.4.4 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* Tokens globais da Landing Page */
+    :root {
+      --site-bg: #F4F6FA;
+      --site-surface: #FFFFFF;
+      --site-elev: #EEF1F7;
+      --site-border: rgba(15, 23, 42, 0.09);
+      --site-text: #0F172A;
+      --site-sub: #475569;
+      --site-dim: #64748B;
+    }
+
+    html.dark {
+      --site-bg: #07090E;
+      --site-surface: #111520;
+      --site-elev: #191E2D;
+      --site-border: rgba(255, 255, 255, 0.08);
+      --site-text: #F1F5F9;
+      --site-sub: #CBD5E1;
+      --site-dim: #8B95A7;
+    }
+
+    /* Tokens EXATOS do app dentro do iPhone (independente do tema do site) */
+    #iphone-app {
+      --bg-app: #F4F6FA;
+      --bg-sidebar: #FFFFFF;
+      --surface-card: #FFFFFF;
+      --surface-elev: #EEF1F7;
+      --border-subtle: rgba(15, 23, 42, 0.09);
+      --text-main: #0F172A;
+      --text-sub: #475569;
+      --text-dim: #64748B;
+      --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.04);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+    }
+
+    #iphone-app.app-dark {
+      --bg-app: #0B0D12;
+      --bg-sidebar: #0F1219;
+      --surface-card: #131722;
+      --surface-elev: #1B2030;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text-main: #F1F5F9;
+      --text-sub: #CBD5E1;
+      --text-dim: #8B95A7;
+      --shadow-card: 0 6px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    #iphone-app .m-bg-app { background-color: var(--bg-app); }
+    #iphone-app .m-bg-sidebar { background-color: var(--bg-sidebar); }
+    #iphone-app .m-card {
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1.05rem;
+      box-shadow: var(--shadow-card);
+    }
+    #iphone-app .m-elev {
+      background-color: var(--surface-elev);
+      border: 1px solid var(--border-subtle);
+    }
+    #iphone-app .m-border { border-color: var(--border-subtle); }
+    #iphone-app .m-text-main { color: var(--text-main); }
+    #iphone-app .m-text-sub { color: var(--text-sub); }
+    #iphone-app .m-text-dim { color: var(--text-dim); }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background-color: var(--site-bg);
+      color: var(--site-text);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .site-card {
+      background-color: var(--site-surface);
+      border: 1px solid var(--site-border);
+      border-radius: 1.25rem;
+    }
+    .site-elev {
+      background-color: var(--site-elev);
+      border: 1px solid var(--site-border);
+    }
+    .site-border { border-color: var(--site-border); }
+    .site-sub { color: var(--site-sub); }
+    .site-dim { color: var(--site-dim); }
+
+    /* Moldura realista do iPhone (titânio escuro) */
+    .iphone-frame {
+      position: relative;
+      width: 100%;
+      max-width: 392px;
+      margin: 0 auto;
+      padding: 11px;
+      border-radius: 50px;
+      background: linear-gradient(145deg, #3b3f4a 0%, #1c1e24 22%, #111318 55%, #2b2e37 100%);
+      box-shadow:
+        0 30px 70px -15px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(255, 255, 255, 0.14) inset,
+        0 0 0 2px rgba(0, 0, 0, 0.65);
+    }
+    .iphone-btn-side {
+      position: absolute;
+      width: 3px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #4b505d, #23262e);
+    }
+    .iphone-screen {
+      position: relative;
+      height: 760px;
+      max-height: calc(100vh - 96px);
+      min-height: 620px;
+      border-radius: 40px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Dynamic Island com animação de feedback */
+    .dynamic-island {
+      width: 116px;
+      height: 30px;
+      border-radius: 999px;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #F8FAFC;
+      font-size: 10px;
+      font-weight: 700;
+      transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 0 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.45);
+    }
+    .dynamic-island.island-expand {
+      width: 224px;
+      height: 34px;
+      background: #09090b;
+      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.42);
+    }
+    .island-lens {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 35%, #2b3447, #0b0e16 70%);
+      border: 1px solid rgba(255,255,255,0.08);
+      shrink: 0;
+    }
+
+    /* Animações da coruja Murucututu */
+    @keyframes owlFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2.5px); }
+    }
+    @keyframes owlBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.12); }
+    }
+    @keyframes owlTilt {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-10deg) scale(1.06); }
+      60% { transform: rotate(7deg) scale(1.04); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    .owl-float { animation: owlFloat 4.2s ease-in-out infinite; }
+    .owl-eye { transform-box: fill-box; transform-origin: center; animation: owlBlink 5s ease-in-out infinite; }
+    .owl-chirping .owl-svg { animation: owlTilt 0.55s ease-in-out; }
+    .owl-bubble {
+      opacity: 0;
+      transform: translateY(4px) scale(0.92);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+    .owl-chirping .owl-bubble {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Animação de entrada nas abas internas do app */
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .m-animate { animation: fadeSlideIn 0.2s ease-out; }
+
+    /* Revelação suave ao rolar a landing page */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Scrollbar discreta */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- ===================== NAVBAR FIXA ===================== -->
+  <header class="sticky top-0 z-40 border-b site-border backdrop-blur-md bg-[var(--site-bg)]/85">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <a href="#topo" class="flex items-center gap-2.5 group">
+        <div id="nav-owl-mount" class="w-9 h-9 shrink-0 transition group-hover:scale-105"></div>
+        <div class="leading-none">
+          <div class="text-base font-extrabold tracking-tight flex items-center gap-1.5">
+            <span>Muru</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          </div>
+          <div class="text-[10px] site-dim mt-0.5 hidden sm:block">Finanças com olhar atento</div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-xs font-semibold site-sub">
+        <a href="#recursos" class="hover:text-violet-400 transition">Recursos</a>
+        <a href="#notificacoes" class="hover:text-violet-400 transition">Notificações</a>
+        <a href="#acesso" class="hover:text-violet-400 transition">Acesso</a>
+        <a href="#sobre-coruja" class="hover:text-violet-400 transition">Murucututu</a>
+        <a href="#faq" class="hover:text-violet-400 transition">FAQ</a>
+        <a href="#contato" class="hover:text-violet-400 transition">Contato</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button onclick="toggleSiteTheme()" class="w-9 h-9 rounded-xl site-elev hover:border-violet-500/40 flex items-center justify-center text-sm transition" title="Alternar tema do site" aria-label="Alternar tema do site">
+          <span id="site-theme-icon">🌙</span>
+        </button>
+        <button onclick="openAppLink()" class="px-3.5 sm:px-4 h-9 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold shadow-lg shadow-violet-600/20 transition">
+          Entrar no app
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== HERO COM IPHONE INTERATIVO ===================== -->
+  <section id="topo" class="relative overflow-hidden">
+    <!-- Brilho sutil violeta/âmbar atrás do aparelho -->
+    <div class="pointer-events-none absolute -top-24 right-[-120px] lg:right-[6%] w-[460px] h-[460px] rounded-full bg-violet-600/20 blur-[110px]"></div>
+    <div class="pointer-events-none absolute top-44 right-[2%] lg:right-[18%] w-[260px] h-[260px] rounded-full bg-amber-400/10 blur-[90px]"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 lg:pt-14 lg:pb-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center relative z-10">
+      <!-- Coluna Esquerda: Texto & CTAs -->
+      <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full site-elev text-[11px] font-semibold text-violet-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-violet-400"></span>
+          Controle financeiro com olhar atento
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.12]">
+          Suas finanças claras, rápidas e <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-purple-400 to-amber-300">sem surpresas</span> no fim do mês.
+        </h1>
+
+        <p class="text-sm sm:text-base site-sub max-w-xl mx-auto lg:mx-0 leading-relaxed">
+          O Muru reúne contas, faturas de cartão, assinaturas, investimentos e tetos mensais em um só lugar — com um Radar Inteligente que vigia duplicatas e gastos antes que virem problema.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3">
+          <button onclick="openAppLink()" class="px-5 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-bold shadow-lg shadow-violet-600/25 transition active:scale-[0.98]">
+            Abrir o Muru
+          </button>
+          <a href="#recursos" class="px-5 py-3 rounded-xl site-elev hover:border-violet-500/40 text-sm font-semibold transition">
+            Explorar recursos
+          </a>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-1 text-[11px] font-medium site-sub">
+          <span class="px-3 py-1.5 rounded-full site-elev">👁️ Privacidade em 1 toque</span>
+          <span class="px-3 py-1.5 rounded-full site-elev">☁️ Nuvem sincronizada</span>
+          <span class="px-3 py-1.5 rounded-full site-elev">🔒 Sem vincular conta bancária</span>
+        </div>
+      </div>
+
+      <!-- Coluna Direita: Mockup Realista de iPhone -->
+      <div class="lg:col-span-6 flex flex-col items-center">
+        <div class="iphone-frame">
+          <!-- Botões laterais discretos -->
+          <div class="iphone-btn-side -left-[3px] top-28 h-8"></div>
+          <div class="iphone-btn-side -left-[3px] top-44 h-12"></div>
+          <div class="iphone-btn-side -left-[3px] top-60 h-12"></div>
+          <div class="iphone-btn-side -right-[3px] top-44 h-16"></div>
+
+          <!-- Tela interna do iPhone (app Muru real) -->
+          <div id="iphone-app" class="iphone-screen app-dark">
+            <!-- Barra de status + Dynamic Island -->
+            <div class="px-5 pt-2.5 pb-1.5 flex items-center justify-between text-[12px] font-semibold m-text-main shrink-0 relative z-20 m-bg-app">
+              <div class="flex items-center gap-1 w-16">
+                <span>14:53</span>
+                <svg class="w-2.5 h-2.5 fill-current opacity-90" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M21 3L3 10.53v.98l6.84 2.65L12.48 21h.98L21 3z" />
+                </svg>
+              </div>
+
+              <!-- Dynamic Island -->
+              <div id="dynamic-island" class="dynamic-island">
+                <span class="island-lens"></span>
+                <span id="island-msg" class="hidden truncate text-[10px] text-emerald-300"></span>
+              </div>
+
+              <div class="flex items-center justify-end gap-1.5 w-16">
+                <!-- Sinal -->
+                <svg class="w-3.5 h-3 fill-current" viewBox="0 0 18 12" aria-hidden="true">
+                  <rect x="0" y="7" width="3" height="5" rx="0.8"/>
+                  <rect x="4.5" y="5" width="3" height="7" rx="0.8"/>
+                  <rect x="9" y="2.5" width="3" height="9.5" rx="0.8"/>
+                  <rect x="13.5" y="0" width="3" height="12" rx="0.8"/>
+                </svg>
+                <!-- Wi-Fi -->
+                <svg class="w-3.5 h-3 fill-current" viewBox="0 0 24 18" aria-hidden="true">
+                  <path d="M12 14.5a2 2 0 100 4 2 2 0 000-4zm-4.9-2.8l1.6 1.6a4.7 4.7 0 016.6 0l1.6-1.6a7 7 0 00-9.8 0zm-3.6-3.6l1.6 1.6a9.8 9.8 0 0113.8 0l1.6-1.6a12.1 12.1 0 00-17 0z"/>
+                </svg>
+                <!-- Bateria 78 -->
+                <span class="inline-flex items-center justify-center px-1.5 h-[14px] rounded-[4px] bg-white/95 text-[#0B0D12] text-[9px] font-extrabold leading-none">78</span>
+              </div>
+            </div>
+
+            <!-- Cabeçalho EXATO do app dentro do iPhone -->
+            <div class="px-3 pt-1.5 pb-2.5 border-b m-border m-bg-app/95 backdrop-blur-md flex items-center justify-between gap-1.5 shrink-0 relative z-20">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <button id="app-owl-btn" onclick="muruOwlClick()" class="relative w-9 h-9 rounded-xl flex items-center justify-center shrink-0 hover:bg-violet-500/10 active:scale-95 transition" aria-label="Voltar ao Início e ouvir a Murucututu">
+                  <div id="app-owl-mount" class="w-8 h-8"></div>
+                  <span class="owl-bubble absolute -bottom-5 left-0 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[9px] font-extrabold shadow whitespace-nowrap z-30">uhú!</span>
+                </button>
+
+                <div class="flex items-center m-elev rounded-xl p-0.5 shrink-0">
+                  <button onclick="muruChangeMonth(-1)" class="w-6 h-7 rounded-lg hover:bg-white/10 flex items-center justify-center text-sm font-bold m-text-main" aria-label="Mês anterior">‹</button>
+                  <span id="app-month-label" class="px-1.5 text-[11px] font-semibold whitespace-nowrap min-w-[62px] text-center m-text-main">Dez/2026</span>
+                  <button onclick="muruChangeMonth(1)" class="w-6 h-7 rounded-lg hover:bg-white/10 flex items-center justify-center text-sm font-bold m-text-main" aria-label="Próximo mês">›</button>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="muruToggleTheme()" class="w-8 h-8 rounded-xl m-elev hover:border-violet-500/40 flex items-center justify-center text-sm transition" title="Alternar tema no app" aria-label="Alternar tema no app">
+                  <span id="app-theme-icon">🌙</span>
+                </button>
+
+                <button onclick="muruTogglePrivacy()" class="w-8 h-8 rounded-xl m-elev hover:border-violet-500/40 flex items-center justify-center transition" title="Ocultar/mostrar valores" aria-label="Alternar privacidade no app">
+                  <svg id="app-eye-open" class="w-4 h-4 m-text-sub" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <svg id="app-eye-closed" class="w-4 h-4 text-violet-400 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.956 9.956 0 012.223-3.592M6.228 6.228A9.956 9.956 0 0112 5c4.478 0 8.268 2.943 9.542 7a9.97 9.97 0 01-4.132 5.411M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243" />
+                  </svg>
+                </button>
+
+                <button onclick="muruOpenTxModal()" class="h-8 px-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 active:scale-95 text-white text-[11px] font-semibold flex items-center gap-1 shadow-md shadow-violet-600/25 transition">
+                  <span class="text-sm leading-none">+</span>
+                  <span>Novo</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Conteúdo rolável das 6 abas do app -->
+            <div id="app-screen-body" class="flex-1 overflow-y-auto no-scrollbar px-3.5 pt-3.5 pb-4 m-bg-app"></div>
+
+            <!-- Barra inferior EXATA de 6 abas (SEM botão + central!) -->
+            <nav id="app-bottom-nav" class="shrink-0 m-bg-sidebar/95 backdrop-blur-md border-t m-border px-1.5 pt-1.5 pb-1.5 relative z-20"></nav>
+
+            <!-- Indicador Home limpo (sem barra falsa de navegador) -->
+            <div class="m-bg-sidebar pb-2 pt-1 flex justify-center shrink-0">
+              <div class="w-32 h-1 rounded-full bg-white/30"></div>
+            </div>
+
+            <!-- Sheet / Modal interno do iPhone (para + Novo, Editar, Tetos) -->
+            <div id="app-modal-root" class="absolute inset-0 z-40 hidden items-end justify-center bg-black/65 backdrop-blur-[2px]">
+              <div class="absolute inset-0" onclick="muruCloseModal()"></div>
+              <div id="app-modal-panel" class="relative z-10 w-full max-h-[88%] overflow-y-auto no-scrollbar m-bg-sidebar border-t m-border rounded-t-3xl p-4 shadow-2xl m-animate"></div>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-[11px] site-dim text-center mt-4 max-w-sm">
+          Toque nas abas, mude o mês, clique no olhinho ou adicione um lançamento em <strong class="site-sub">+ Novo</strong>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SEÇÃO RECURSOS ===================== -->
+  <section id="recursos" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+    <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+      <span class="px-3 py-1 rounded-full site-elev text-[11px] font-semibold text-violet-400">Recursos</span>
+      <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-3">Tudo o que você precisa, sem complicação</h2>
+      <p class="text-sm site-sub mt-2">Pensado para ser rápido no celular e completo no computador.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+      <div class="site-card p-6 space-y-2.5 reveal">
+        <div class="w-10 h-10 rounded-xl bg-violet-500/15 text-violet-400 flex items-center justify-center text-lg">📡</div>
+        <h3 class="text-base font-bold">Radar Inteligente</h3>
+        <p class="text-xs sm:text-sm site-sub leading-relaxed">Detecta possíveis cobranças duplicadas, tetos prestes a estourar e avisa quando as assinaturas passam do ideal.</p>
+      </div>
+
+      <div class="site-card p-6 space-y-2.5 reveal">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-lg">💳</div>
+        <h3 class="text-base font-bold">Cartões & Parcelas</h3>
+        <p class="text-xs sm:text-sm site-sub leading-relaxed">Acompanhe limite usado, vencimento, compras parceladas nos próximos meses e pause ou lance assinaturas com 1 toque.</p>
+      </div>
+
+      <div class="site-card p-6 space-y-2.5 reveal">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-lg">📈</div>
+        <h3 class="text-base font-bold">Investimentos & Tetos</h3>
+        <p class="text-xs sm:text-sm site-sub leading-relaxed">Acompanhe seus ativos, simule aportes em % do CDI e defina limites mensais por categoria com barras de progresso.</p>
+      </div>
+
+      <div class="site-card p-6 space-y-2.5 reveal">
+        <div class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center text-lg">🦉</div>
+        <h3 class="text-base font-bold">Muru IA</h3>
+        <p class="text-xs sm:text-sm site-sub leading-relaxed">Converse em português natural para resumir gastos do mês, revisar assinaturas ou registrar uma compra direto pelo chat.</p>
+      </div>
+
+      <div class="site-card p-6 space-y-2.5 reveal">
+        <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center text-lg">📥</div>
+        <h3 class="text-base font-bold">Importador CSV / OFX</h3>
+        <p class="text-xs sm:text-sm site-sub leading-relaxed">Traga extratos do seu banco ou cartão em segundos. O Muru reconhece formatos, sugere categorias e sinaliza duplicatas.</p>
+      </div>
+
+      <div class="site-card p-6 space-y-2.5 reveal">
+        <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center text-lg">👁️</div>
+        <h3 class="text-base font-bold">Modo Privacidade</h3>
+        <p class="text-xs sm:text-sm site-sub leading-relaxed">Um toque no olhinho mascara todos os valores como R$ ***** — ideal para abrir o app em lugares públicos.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SIMULADOR DE NOTIFICAÇÕES ===================== -->
+  <section id="notificacoes" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+    <div class="site-card p-6 sm:p-8 lg:p-10 reveal">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-6 space-y-4">
+          <span class="px-3 py-1 rounded-full site-elev text-[11px] font-semibold text-violet-400">Simulador ao vivo</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Cole uma notificação do banco e veja a mágica</h2>
+          <p class="text-xs sm:text-sm site-sub leading-relaxed">
+            O Muru lê textos de Pix, cartão ou boleto e já preenche valor, tipo, categoria e estabelecimento. Teste abaixo e envie direto para o iPhone no topo!
+          </p>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="fillSimExample(0)" class="px-3 py-1.5 rounded-full site-elev hover:border-violet-500/40 text-xs font-semibold transition">Pix recebido</button>
+            <button onclick="fillSimExample(1)" class="px-3 py-1.5 rounded-full site-elev hover:border-violet-500/40 text-xs font-semibold transition">Pix enviado</button>
+            <button onclick="fillSimExample(2)" class="px-3 py-1.5 rounded-full site-elev hover:border-violet-500/40 text-xs font-semibold transition">Compra cartão</button>
+            <button onclick="fillSimExample(3)" class="px-3 py-1.5 rounded-full site-elev hover:border-violet-500/40 text-xs font-semibold transition">Boleto pago</button>
+          </div>
+
+          <textarea id="sim-notif-input" rows="3" oninput="updateNotifPreview()" placeholder="Ex.: Compra aprovada no cartão final 4821: R$ 134,90 em Supermercado Zona Sul." class="w-full rounded-2xl site-elev p-3.5 text-sm outline-none focus:ring-2 focus:ring-violet-500/60"></textarea>
+
+          <button onclick="sendSimToIphone()" class="px-5 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-bold shadow-lg shadow-violet-600/20 transition">
+            Enviar para o iPhone acima ↑
+          </button>
+        </div>
+
+        <div class="lg:col-span-6 space-y-4">
+          <div class="p-5 rounded-2xl site-elev space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider site-dim">Prévia extraída em tempo real</div>
+            <div id="sim-notif-preview" class="grid grid-cols-2 gap-3 text-xs"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-4 rounded-2xl site-elev space-y-2">
+              <div class="text-xs font-bold">Atalhos (iOS / Apple Pay)</div>
+              <code class="block text-[10px] site-dim break-all">https://seu-app/?quick=1&amp;type=expense&amp;amount=[Valor]&amp;desc=[Local]&amp;card=[Cartao]</code>
+              <button onclick="copyGenericShortcut('ios')" class="px-3 py-1.5 rounded-lg bg-violet-600/15 text-violet-400 text-[11px] font-semibold hover:bg-violet-600/25 transition">Copiar modelo</button>
+            </div>
+            <div class="p-4 rounded-2xl site-elev space-y-2">
+              <div class="text-xs font-bold">MacroDroid (Android)</div>
+              <code class="block text-[10px] site-dim break-all">https://seu-app/?auto_text=[TextoDaNotificacao]</code>
+              <button onclick="copyGenericShortcut('android')" class="px-3 py-1.5 rounded-lg bg-violet-600/15 text-violet-400 text-[11px] font-semibold hover:bg-violet-600/25 transition">Copiar modelo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SEÇÃO ACESSO (SOMENTE 2 PASSOS GERAIS) ===================== -->
+  <section id="acesso" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+    <div class="text-center max-w-2xl mx-auto mb-10 reveal">
+      <span class="px-3 py-1 rounded-full site-elev text-[11px] font-semibold text-violet-400">Acesso</span>
+      <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-3">Como entrar e usar como aplicativo no celular</h2>
+      <p class="text-sm site-sub mt-2">Simples, rápido e pronto para abrir em tela cheia na sua Tela de Início.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 reveal">
+      <div class="site-card p-6 sm:p-7 space-y-3">
+        <div class="w-9 h-9 rounded-xl bg-violet-600 text-white font-extrabold text-sm flex items-center justify-center">1</div>
+        <h3 class="text-lg font-bold">Acesse com sua conta</h3>
+        <p class="text-xs sm:text-sm site-sub leading-relaxed">
+          Entre com seu e-mail e senha cadastrados para manter seus dados sincronizados entre celular e computador.
+        </p>
+      </div>
+
+      <div class="site-card p-6 sm:p-7 space-y-3">
+        <div class="w-9 h-9 rounded-xl bg-violet-600 text-white font-extrabold text-sm flex items-center justify-center">2</div>
+        <h3 class="text-lg font-bold">Instale na Tela de Início</h3>
+        <p class="text-xs sm:text-sm site-sub leading-relaxed">
+          No iPhone (Safari): <strong>Compartilhar → Adicionar à Tela de Início</strong>. No Android (Chrome): <strong>Menu ⋮ → Instalar aplicativo</strong>.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-6 site-card p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 reveal">
+      <div>
+        <div class="text-base font-bold">Já tem acesso?</div>
+        <div class="text-xs site-sub">Abra o Muru e continue seu controle financeiro de onde parou.</div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <a href="#contato" class="px-4 py-2.5 rounded-xl site-elev hover:border-violet-500/40 text-sm font-semibold transition">
+          Solicitar acesso
+        </a>
+        <button onclick="openAppLink()" class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-bold shadow-lg shadow-violet-600/20 transition">
+          Entrar no app
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SOBRE A MURUCUTUTU ===================== -->
+  <section id="sobre-coruja" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+    <div class="site-card p-6 sm:p-8 lg:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center reveal">
+      <div class="md:col-span-5 text-center space-y-4">
+        <div id="section-owl-svg" class="p-6 rounded-2xl site-elev"></div>
+        <div class="flex justify-center gap-2">
+          <button id="btn-owl-adult" onclick="setSectionOwlVariant('adult')" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-violet-600 text-white transition">Adulto</button>
+          <button id="btn-owl-chick" onclick="setSectionOwlVariant('chick')" class="px-4 py-1.5 rounded-xl text-xs font-semibold site-elev transition">Filhote</button>
+        </div>
+        <button onclick="playOwlCall(true)" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-400 text-xs font-bold transition">
+          🔊 Ouvir simulação do canto
+        </button>
+      </div>
+
+      <div class="md:col-span-7 space-y-3.5">
+        <span class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-400 text-[10px] font-bold uppercase tracking-wider">Mascote do Muru</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Coruja Murucututu</h2>
+        <p class="text-xs italic site-dim">Pulsatrix perspicillata • Nome inspirado na vocalização “uhú-tutu”</p>
+        <p id="section-owl-desc" class="text-sm site-sub leading-relaxed"></p>
+        <div class="p-4 rounded-2xl site-elev text-xs sm:text-sm site-sub leading-relaxed">
+          <strong class="text-violet-400">Por que ela inspira o app?</strong> Visão aguçada no escuro, paciência e vigilância silenciosa: exatamente o espírito do Muru — ficar de olho em cobranças duplicadas, assinaturas esquecidas e tetos mensais antes que virem surpresa.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FAQ ===================== -->
+  <section id="faq" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+    <div class="text-center mb-10 reveal">
+      <span class="px-3 py-1 rounded-full site-elev text-[11px] font-semibold text-violet-400">FAQ</span>
+      <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-3">Perguntas frequentes</h2>
+    </div>
+
+    <div class="space-y-3 reveal">
+      <details class="site-card p-5 group">
+        <summary class="flex items-center justify-between gap-3 cursor-pointer list-none text-sm sm:text-base font-bold">
+          <span>Dá para dividir o controle financeiro com outra pessoa?</span>
+          <span class="text-violet-400 transition group-open:rotate-45 text-xl leading-none">+</span>
+        </summary>
+        <p class="text-xs sm:text-sm site-sub leading-relaxed mt-3">
+          Sim. Duas ou mais contas autorizadas podem compartilhar o mesmo painel sincronizado em tempo real, mantendo o tema claro/escuro e o modo privacidade individuais em cada aparelho.
+        </p>
+      </details>
+
+      <details class="site-card p-5 group">
+        <summary class="flex items-center justify-between gap-3 cursor-pointer list-none text-sm sm:text-base font-bold">
+          <span>Preciso vincular minha conta bancária ou senha do banco?</span>
+          <span class="text-violet-400 transition group-open:rotate-45 text-xl leading-none">+</span>
+        </summary>
+        <p class="text-xs sm:text-sm site-sub leading-relaxed mt-3">
+          Não. O Muru não pede senhas bancárias nem conecta diretamente ao seu banco. Você registra manualmente, importa CSV/OFX ou usa atalhos para pré-preencher compras.
+        </p>
+      </details>
+
+      <details class="site-card p-5 group">
+        <summary class="flex items-center justify-between gap-3 cursor-pointer list-none text-sm sm:text-base font-bold">
+          <span>Como funciona a leitura de notificações?</span>
+          <span class="text-violet-400 transition group-open:rotate-45 text-xl leading-none">+</span>
+        </summary>
+        <p class="text-xs sm:text-sm site-sub leading-relaxed mt-3">
+          Por segurança, navegadores não leem notificações em segundo plano. Você pode colar o texto da notificação dentro do app ou usar o app Atalhos (iOS) / MacroDroid (Android) para abrir o lançamento pré-preenchido e confirmar antes de salvar.
+        </p>
+      </details>
+
+      <details class="site-card p-5 group">
+        <summary class="flex items-center justify-between gap-3 cursor-pointer list-none text-sm sm:text-base font-bold">
+          <span>O modo escuro e o olhinho de privacidade afetam o outro aparelho?</span>
+          <span class="text-violet-400 transition group-open:rotate-45 text-xl leading-none">+</span>
+        </summary>
+        <p class="text-xs sm:text-sm site-sub leading-relaxed mt-3">
+          Não. Essas duas preferências ficam salvas apenas no aparelho em que você clicou, para cada pessoa escolher o visual mais confortável.
+        </p>
+      </details>
+
+      <details class="site-card p-5 group">
+        <summary class="flex items-center justify-between gap-3 cursor-pointer list-none text-sm sm:text-base font-bold">
+          <span>Posso importar faturas e extratos em CSV ou OFX?</span>
+          <span class="text-violet-400 transition group-open:rotate-45 text-xl leading-none">+</span>
+        </summary>
+        <p class="text-xs sm:text-sm site-sub leading-relaxed mt-3">
+          Sim. O importador reconhece arquivos CSV e OFX dos principais bancos, sugere categorias automaticamente e destaca possíveis lançamentos duplicados antes de confirmar.
+        </p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===================== CONTATO ===================== -->
+  <section id="contato" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+    <div class="text-center max-w-2xl mx-auto mb-10 reveal">
+      <span class="px-3 py-1 rounded-full site-elev text-[11px] font-semibold text-violet-400">Contato</span>
+      <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-3">Fale conosco</h2>
+      <p class="text-sm site-sub mt-2">Quer solicitar acesso ao Muru ou tirar alguma dúvida? Nossa equipe está à disposição pelo WhatsApp ou e-mail.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 reveal">
+      <div class="site-card p-6 sm:p-7 flex flex-col justify-between gap-5">
+        <div class="space-y-2.5">
+          <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.86 9.86 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.79 14.08c-.24.68-1.42 1.3-1.96 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.91-1.26-4.8-4.2-4.95-4.39-.14-.2-1.18-1.57-1.18-2.99 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.14-.3.3-.13.59.17.29.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.37 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.14.49.22.56.34.07.12.07.7-.17 1.38z"/>
+            </svg>
+          </div>
+          <div class="text-xs font-bold uppercase tracking-wider site-dim">WhatsApp</div>
+          <div class="text-lg font-extrabold tracking-tight">(11) 99322-2105</div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="https://wa.me/5511993222105?text=Ol%C3%A1!%20Gostaria%20de%20saber%20mais%20sobre%20o%20Muru." target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[160px] text-center px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-emerald-600/20 transition">
+            Chamar no WhatsApp
+          </a>
+          <button type="button" onclick="copyContact('(11) 99322-2105', 'Número de WhatsApp')" class="px-3.5 py-2.5 rounded-xl site-elev hover:border-emerald-500/40 text-xs font-semibold transition">
+            Copiar
+          </button>
+        </div>
+      </div>
+
+      <div class="site-card p-6 sm:p-7 flex flex-col justify-between gap-5">
+        <div class="space-y-2.5">
+          <div class="w-11 h-11 rounded-xl bg-violet-500/15 text-violet-400 flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2"/>
+              <path d="M3 7l9 6 9-6"/>
+            </svg>
+          </div>
+          <div class="text-xs font-bold uppercase tracking-wider site-dim">E-mail</div>
+          <div class="text-lg font-extrabold tracking-tight break-all">fklebers@hotmail.com</div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="mailto:fklebers@hotmail.com?subject=Contato%20-%20Muru" class="flex-1 min-w-[160px] text-center px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-violet-600/20 transition">
+            Enviar e-mail
+          </a>
+          <button type="button" onclick="copyContact('fklebers@hotmail.com', 'E-mail')" class="px-3.5 py-2.5 rounded-xl site-elev hover:border-violet-500/40 text-xs font-semibold transition">
+            Copiar
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== RODAPÉ MINIMALISTA ===================== -->
+  <footer class="border-t site-border py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs site-dim">
+      <div class="flex items-center gap-2">
+        <div id="footer-owl-mount" class="w-6 h-6"></div>
+        <span class="font-bold site-sub">Muru</span>
+        <span>• Finanças com olhar atento</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+        <a href="#recursos" class="hover:text-violet-400 transition">Recursos</a>
+        <a href="#notificacoes" class="hover:text-violet-400 transition">Notificações</a>
+        <a href="#acesso" class="hover:text-violet-400 transition">Acesso</a>
+        <a href="#faq" class="hover:text-violet-400 transition">FAQ</a>
+        <a href="#contato" class="hover:text-violet-400 transition">Contato</a>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-5 pt-5 border-t site-border flex flex-col sm:flex-row items-center justify-center gap-x-6 gap-y-2 text-xs site-dim">
+      <a href="https://wa.me/5511993222105?text=Ol%C3%A1!%20Gostaria%20de%20saber%20mais%20sobre%20o%20Muru." target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition">
+        WhatsApp: (11) 99322-2105
+      </a>
+      <a href="mailto:fklebers@hotmail.com?subject=Contato%20-%20Muru" class="hover:text-violet-400 transition">
+        E-mail: fklebers@hotmail.com
+      </a>
+    </div>
+  </footer>
+
+  <!-- Toast global -->
+  <div id="site-toast-root" class="fixed bottom-5 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none items-center sm:items-end"></div>
+
+  <script>
+    /* =========================================================================
+       CONFIGURAÇÃO PÚBLICA
+       ========================================================================= */
+    const APP_URL = '';
+    const SITE_THEME_KEY = 'muru_landing_theme_v1';
+
+    function openAppLink() {
+      if (APP_URL && /^https?:\/\//i.test(APP_URL)) {
+        window.open(APP_URL, '_blank', 'noopener,noreferrer');
+      } else {
+        showSiteToast('Acesso para contas convidadas. Fale conosco pelo WhatsApp ou e-mail na seção Contato!', 'violet');
+      }
+    }
+
+    function showSiteToast(msg, tone = 'violet') {
+      const root = document.getElementById('site-toast-root');
+      if (!root) return;
+      const palette = {
+        emerald: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-100',
+        amber: 'bg-amber-950/95 border-amber-500/40 text-amber-100',
+        violet: 'bg-slate-900/95 border-violet-500/40 text-slate-100'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto max-w-sm px-4 py-2.5 rounded-2xl border shadow-xl text-xs font-medium m-animate ${palette[tone] || palette.violet}`;
+      el.textContent = msg;
+      root.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    /* =========================================================================
+       TEMA CLARO / ESCURO DA LANDING PAGE
+       ========================================================================= */
+    function loadSiteTheme() {
+      try {
+        const saved = localStorage.getItem(SITE_THEME_KEY);
+        const isDark = saved ? saved === 'dark' : true;
+        document.documentElement.classList.toggle('dark', isDark);
+        const ic = document.getElementById('site-theme-icon');
+        if (ic) ic.textContent = isDark ? '🌙' : '☀️';
+      } catch (e) {}
+    }
+
+    window.toggleSiteTheme = function() {
+      const isDark = !document.documentElement.classList.contains('dark');
+      document.documentElement.classList.toggle('dark', isDark);
+      const ic = document.getElementById('site-theme-icon');
+      if (ic) ic.textContent = isDark ? '🌙' : '☀️';
+      try { localStorage.setItem(SITE_THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+    };
+
+    /* =========================================================================
+       MASCOTE SVG & CANTO DA CORUJA MURUCUTUTU
+       ========================================================================= */
+    function getOwlMascotSVG() {
+      return `
+        <svg class="owl-svg w-full h-full" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="muruBody" x1="16" y1="10" x2="64" y2="74" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#3E2A22" />
+              <stop offset="1" stop-color="#211612" />
+            </linearGradient>
+            <linearGradient id="muruBelly" x1="40" y1="44" x2="40" y2="74" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#FDE6A2" />
+              <stop offset="1" stop-color="#E5B965" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="40" cy="48" rx="25" ry="26" fill="url(#muruBody)" />
+          <ellipse cx="40" cy="59" rx="17" ry="13.5" fill="url(#muruBelly)" />
+          <path d="M23 47C29 53 51 53 57 47C54 55 26 55 23 47Z" fill="#2A1B15" />
+          <ellipse cx="40" cy="30" rx="23" ry="20" fill="url(#muruBody)" />
+          <path d="M19 22C25 22 33 25 38.5 31L40 32.5L41.5 31C47 25 55 22 61 22" stroke="#F8F5EE" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M31 40C35 37 37.5 34.5 40 32.5C42.5 34.5 45 37 49 40" stroke="#F8F5EE" stroke-width="3.2" stroke-linecap="round" />
+          <circle cx="29.5" cy="30" r="8.2" fill="#17100D" />
+          <circle cx="50.5" cy="30" r="8.2" fill="#17100D" />
+          <g class="owl-eye">
+            <circle cx="29.5" cy="30" r="5.3" fill="#FACC15" />
+            <circle cx="29.5" cy="30" r="2.7" fill="#0F0B0A" />
+            <circle cx="31.2" cy="28.3" r="1.2" fill="#FFFFFF" />
+          </g>
+          <g class="owl-eye">
+            <circle cx="50.5" cy="30" r="5.3" fill="#FACC15" />
+            <circle cx="50.5" cy="30" r="2.7" fill="#0F0B0A" />
+            <circle cx="52.2" cy="28.3" r="1.2" fill="#FFFFFF" />
+          </g>
+          <path d="M36.5 35.5L43.5 35.5L40 42.5L36.5 35.5Z" fill="#E6C36A" />
+          <path d="M16 47C15 57 18 66 23 68" stroke="#1E1410" stroke-width="4" stroke-linecap="round" />
+          <path d="M64 47C65 57 62 66 57 68" stroke="#1E1410" stroke-width="4" stroke-linecap="round" />
+        </svg>
+      `;
+    }
+
+    function getOwlIllustrationSVG(variant = 'adult') {
+      if (variant === 'chick') {
+        return `
+          <svg viewBox="0 0 220 200" class="w-full max-w-[210px] h-auto mx-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="110" cy="178" rx="68" ry="12" fill="rgba(0,0,0,0.22)" />
+            <rect x="26" y="162" width="168" height="14" rx="7" fill="#4A3222" />
+            <ellipse cx="110" cy="122" rx="54" ry="50" fill="#F4F1EA" />
+            <ellipse cx="110" cy="130" rx="40" ry="34" fill="#FFFDF9" />
+            <ellipse cx="110" cy="74" rx="47" ry="40" fill="#F4F1EA" />
+            <ellipse cx="110" cy="75" rx="34" ry="23" fill="#181210" />
+            <circle cx="91" cy="74" r="10.5" fill="#F59E0B" />
+            <circle cx="91" cy="74" r="6" fill="#0B0908" />
+            <circle cx="94" cy="70.5" r="2.2" fill="#FFFFFF" />
+            <circle cx="129" cy="74" r="10.5" fill="#F59E0B" />
+            <circle cx="129" cy="74" r="6" fill="#0B0908" />
+            <circle cx="132" cy="70.5" r="2.2" fill="#FFFFFF" />
+            <path d="M104 83L116 83L110 95L104 83Z" fill="#D4B06A" />
+            <path d="M88 164L96 164M124 164L132 164" stroke="#8E7968" stroke-width="6" stroke-linecap="round" />
+          </svg>
+        `;
+      }
+      return `
+        <svg viewBox="0 0 220 200" class="w-full max-w-[210px] h-auto mx-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="110" cy="178" rx="70" ry="12" fill="rgba(0,0,0,0.25)" />
+          <rect x="24" y="162" width="172" height="14" rx="7" fill="#4A3222" />
+          <ellipse cx="110" cy="118" rx="52" ry="54" fill="#3B261E" />
+          <ellipse cx="110" cy="130" rx="37" ry="38" fill="#F7DC94" />
+          <path d="M68 101C82 119 138 119 152 101C142 124 78 124 68 101Z" fill="#2A1A14" />
+          <path d="M58 96C50 122 57 148 72 158" stroke="#241611" stroke-width="14" stroke-linecap="round" />
+          <path d="M162 96C170 122 163 148 148 158" stroke="#241611" stroke-width="14" stroke-linecap="round" />
+          <ellipse cx="110" cy="68" rx="46" ry="38" fill="#3B261E" />
+          <path d="M72 52C84 52 98 58 107 69L110 72L113 69C122 58 136 52 148 52" stroke="#F9F6F0" stroke-width="7.5" stroke-linecap="round" />
+          <path d="M90 86C98 80 104 75 110 71C116 75 122 80 130 86" stroke="#F9F6F0" stroke-width="5.5" stroke-linecap="round" />
+          <circle cx="89" cy="68" r="14" fill="#18110E" />
+          <circle cx="131" cy="68" r="14" fill="#18110E" />
+          <circle cx="89" cy="68" r="9.5" fill="#FACC15" />
+          <circle cx="89" cy="68" r="4.8" fill="#0F0B0A" />
+          <circle cx="92" cy="64.5" r="2.2" fill="#FFFFFF" />
+          <circle cx="131" cy="68" r="9.5" fill="#FACC15" />
+          <circle cx="131" cy="68" r="4.8" fill="#0F0B0A" />
+          <circle cx="134" cy="64.5" r="2.2" fill="#FFFFFF" />
+          <path d="M103 77L117 77L110 91L103 77Z" fill="#E6C36A" />
+          <path d="M88 164L98 164M122 164L132 164" stroke="#9B8269" stroke-width="6" stroke-linecap="round" />
+        </svg>
+      `;
+    }
+
+    let owlAudioCtx = null;
+    let lastOwlAt = 0;
+
+    function playOwlCall(toast = false) {
+      try {
+        const now = Date.now();
+        if (now - lastOwlAt < 580) return;
+        lastOwlAt = now;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!owlAudioCtx || owlAudioCtx.state === 'closed') owlAudioCtx = new AudioCtx();
+        if (owlAudioCtx.state === 'suspended') owlAudioCtx.resume().catch(() => {});
+
+        const start = owlAudioCtx.currentTime + 0.02;
+        const notes = [
+          { t: 0.00, d: 0.14, f1: 315, f2: 265, g: 0.12 },
+          { t: 0.17, d: 0.11, f1: 270, f2: 240, g: 0.10 },
+          { t: 0.31, d: 0.10, f1: 252, f2: 222, g: 0.09 },
+          { t: 0.43, d: 0.09, f1: 235, f2: 205, g: 0.07 }
+        ];
+        notes.forEach(n => {
+          const osc = owlAudioCtx.createOscillator();
+          const gain = owlAudioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(n.f1, start + n.t);
+          osc.frequency.exponentialRampToValueAtTime(n.f2, start + n.t + n.d);
+          gain.gain.setValueAtTime(0.0001, start + n.t);
+          gain.gain.linearRampToValueAtTime(n.g, start + n.t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + n.t + n.d);
+          osc.connect(gain);
+          gain.connect(owlAudioCtx.destination);
+          osc.start(start + n.t);
+          osc.stop(start + n.t + n.d + 0.02);
+        });
+        if (toast) showSiteToast('Simulação do canto "uhú-tutu" reproduzida.', 'violet');
+      } catch (e) {}
+    }
+
+    function setSectionOwlVariant(variant) {
+      const mount = document.getElementById('section-owl-svg');
+      const desc = document.getElementById('section-owl-desc');
+      const bAdult = document.getElementById('btn-owl-adult');
+      const bChick = document.getElementById('btn-owl-chick');
+      const isChick = variant === 'chick';
+      if (mount) mount.innerHTML = getOwlIllustrationSVG(variant);
+      if (desc) {
+        desc.textContent = isChick
+          ? 'Os filhotes são inconfundíveis: nascem cobertos por uma penugem quase toda branca com uma máscara facial preta bem marcada, contrastando totalmente com a plumagem escura dos adultos. Ficam com os pais por vários meses após deixarem o ninho.'
+          : 'Uma das maiores corujas das florestas tropicais das Américas. Tem dorso castanho-escuro, peito amarelo-claro, colar escuro no pescoço e duas sobrancelhas brancas que formam um desenho em “X” no rosto — como óculos atentos.';
+      }
+      if (bAdult && bChick) {
+        bAdult.className = `px-4 py-1.5 rounded-xl text-xs font-semibold transition ${!isChick ? 'bg-violet-600 text-white' : 'site-elev'}`;
+        bChick.className = `px-4 py-1.5 rounded-xl text-xs font-semibold transition ${isChick ? 'bg-violet-600 text-white' : 'site-elev'}`;
+      }
+    }
+
+    /* =========================================================================
+       ESTADO E DADOS FICTÍCIOS CONSISTENTES DO MOCKUP DO IPHONE
+       Dez/2026:
+         Saldo em Contas: R$ 7.745,80 (3 contas)
+         Receitas:        R$ 8.550,00 (Salário 7.400 + Freela 1.150)
+         Despesas:        R$ 4.503,10 (Moradia/contas 2.494,70 + Faturas 2.008,40)
+           - Nubank Roxinho (••4821): R$ 798,20
+           - Itaú Black     (••9034): R$ 1.210,20
+         Resultado:      +R$ 4.046,90
+         Investimentos:   R$ 34.150,00 (3 ativos)
+         Assinaturas:     R$ 197,50/mês (< R$ 200 -> Radar verde tranquilo!)
+       ========================================================================= */
+    const APP_TABS = [
+      { id: 'overview', label: 'Início', icon: '🏠' },
+      { id: 'transactions', label: 'Extrato', icon: '📑' },
+      { id: 'cards', label: 'Cartões', icon: '💳' },
+      { id: 'invest', label: 'Investir', icon: '📈' },
+      { id: 'ai', label: 'IA', icon: '🦉' },
+      { id: 'settings', label: 'Ajustes', icon: '⚙️' }
+    ];
+
+    const appState = {
+      tab: 'overview',
+      month: '2026-12',
+      dark: true,
+      privacy: false,
+      userName: '',
+      editMode: false,
+      overviewOrder: ['radar', 'cashflow', 'categories', 'recent'],
+      filters: { search: '', type: 'all', category: 'all', accountId: 'all' },
+      dismissedAlerts: [],
+      aiAgent: 'general',
+      sim: { initial: 5000, monthly: 800, months: 24, cdiPct: 105 },
+      accounts: [
+        { id: 'acc_itau', name: 'Itaú', balance: 4820.50 },
+        { id: 'acc_nu', name: 'Nubank', balance: 1940.00 },
+        { id: 'acc_inter', name: 'Inter', balance: 985.30 }
+      ],
+      cards: [
+        { id: 'card_nu', name: 'Nubank Roxinho', last4: '4821', limit: 6000, closeDay: 3, dueDay: 10 },
+        { id: 'card_itau', name: 'Itaú Black', last4: '9034', limit: 12000, closeDay: 20, dueDay: 27 }
+      ],
+      categories: [
+        { name: 'Salário', type: 'income', icon: '💼', color: '#10B981', keywords: 'salario,pagamento,holerite' },
+        { name: 'Renda Extra', type: 'income', icon: '✨', color: '#34D399', keywords: 'freela,pix recebido,reembolso,estorno' },
+        { name: 'Moradia', type: 'expense', icon: '🏠', color: '#6366F1', keywords: 'aluguel,condominio,luz,energia,light,internet,agua' },
+        { name: 'Mercado', type: 'expense', icon: '🛒', color: '#8B5CF6', keywords: 'mercado,supermercado,zona sul,hortifruti,padaria' },
+        { name: 'Restaurantes', type: 'expense', icon: '🍽️', color: '#F59E0B', keywords: 'ifood,restaurante,jantar,cafe,pizza,burger' },
+        { name: 'Transporte', type: 'expense', icon: '🚗', color: '#0EA5E9', keywords: 'uber,99,shell,posto,gasolina,metro' },
+        { name: 'Assinaturas', type: 'expense', icon: '🔁', color: '#EC4899', keywords: 'netflix,spotify,prime,icloud' },
+        { name: 'Saúde', type: 'expense', icon: '💊', color: '#EF4444', keywords: 'farmacia,drogaria,raia,academia,smart fit' },
+        { name: 'Lazer & Compras', type: 'expense', icon: '🎉', color: '#14B8A6', keywords: 'notebook,amazon,cinema,shopee' },
+        { name: 'Outros', type: 'expense', icon: '📦', color: '#94A3B8', keywords: '' }
+      ],
+      budgets: {
+        'Mercado': 1200,
+        'Restaurantes': 650,
+        'Transporte': 450,
+        'Lazer & Compras': 600,
+        'Assinaturas': 280
+      },
+      subscriptions: [
+        { id: 'sub_1', name: 'Netflix Padrão', amount: 44.90, day: 6, category: 'Assinaturas', accountId: 'card_nu', active: true },
+        { id: 'sub_2', name: 'Spotify Duo', amount: 27.90, day: 12, category: 'Assinaturas', accountId: 'card_nu', active: true },
+        { id: 'sub_3', name: 'Amazon Prime', amount: 19.90, day: 15, category: 'Assinaturas', accountId: 'card_itau', active: true },
+        { id: 'sub_4', name: 'Smart Fit', amount: 89.90, day: 5, category: 'Saúde', accountId: 'card_itau', active: true },
+        { id: 'sub_5', name: 'iCloud+ 200GB', amount: 14.90, day: 21, category: 'Assinaturas', accountId: 'card_nu', active: true }
+      ],
+      investments: [
+        { id: 'inv_1', name: 'Reserva CDB 100% CDI', type: 'Renda Fixa', institution: 'Itaú', amount: 18500.00 },
+        { id: 'inv_2', name: 'Tesouro Selic 2029', type: 'Tesouro Direto', institution: 'Inter', amount: 9200.00 },
+        { id: 'inv_3', name: 'FIIs & ETFs', type: 'Renda Variável', institution: 'NuInvest', amount: 6450.00 }
+      ],
+      transactions: [
+        // Out/2026
+        { id: 'o1', date: '2026-10-01', desc: 'Salário Mensal', amount: 7400.00, category: 'Salário', accountId: 'acc_itau' },
+        { id: 'o2', date: '2026-10-05', desc: 'Aluguel + Condomínio', amount: -2150.00, category: 'Moradia', accountId: 'acc_itau' },
+        { id: 'o3', date: '2026-10-10', desc: 'Supermercado', amount: -940.00, category: 'Mercado', accountId: 'card_nu' },
+        { id: 'o4', date: '2026-10-14', desc: 'Notebook (Parcela)', amount: -450.00, category: 'Lazer & Compras', accountId: 'card_itau', inst: '1/10' },
+        { id: 'o5', date: '2026-10-20', desc: 'Saídas & Transporte', amount: -620.00, category: 'Restaurantes', accountId: 'card_itau' },
+        // Nov/2026
+        { id: 'n1', date: '2026-11-01', desc: 'Salário Mensal', amount: 7400.00, category: 'Salário', accountId: 'acc_itau' },
+        { id: 'n2', date: '2026-11-05', desc: 'Aluguel + Condomínio', amount: -2150.00, category: 'Moradia', accountId: 'acc_itau' },
+        { id: 'n3', date: '2026-11-08', desc: 'Energia + Internet', amount: -344.70, category: 'Moradia', accountId: 'acc_itau' },
+        { id: 'n4', date: '2026-11-11', desc: 'Supermercado', amount: -1080.00, category: 'Mercado', accountId: 'card_nu' },
+        { id: 'n5', date: '2026-11-14', desc: 'Notebook (Parcela)', amount: -450.00, category: 'Lazer & Compras', accountId: 'card_itau', inst: '2/10' },
+        { id: 'n6', date: '2026-11-19', desc: 'Restaurantes', amount: -510.00, category: 'Restaurantes', accountId: 'card_itau' },
+        // Dez/2026 (exatamente: Receitas 8.550,00 | Despesas 4.503,10 | Faturas 2.008,40 | Resultado +4.046,90)
+        { id: 'd1', date: '2026-12-01', desc: 'Salário Mensal', amount: 7400.00, category: 'Salário', accountId: 'acc_itau' },
+        { id: 'd2', date: '2026-12-05', desc: 'Aluguel + Condomínio', amount: -2150.00, category: 'Moradia', accountId: 'acc_itau' },
+        { id: 'd3', date: '2026-12-06', desc: 'Energia Light', amount: -214.80, category: 'Moradia', accountId: 'acc_itau' },
+        { id: 'd4', date: '2026-12-07', desc: 'Supermercado Zona Sul', amount: -542.60, category: 'Mercado', accountId: 'card_nu' },
+        { id: 'd5', date: '2026-12-08', desc: 'iFood - Jantar', amount: -94.90, category: 'Restaurantes', accountId: 'card_nu' },
+        { id: 'd6', date: '2026-12-09', desc: 'Uber Centro', amount: -42.30, category: 'Transporte', accountId: 'card_nu' },
+        { id: 'd7', date: '2026-12-10', desc: 'Freela Consultoria UX', amount: 1150.00, category: 'Renda Extra', accountId: 'acc_nu' },
+        { id: 'd8', date: '2026-12-11', desc: 'Drogaria Raia', amount: -118.40, category: 'Saúde', accountId: 'card_nu' },
+        { id: 'd9', date: '2026-12-12', desc: 'Hortifruti Bairro', amount: -360.20, category: 'Mercado', accountId: 'card_itau' },
+        { id: 'd10', date: '2026-12-13', desc: 'Notebook (Parcela)', amount: -450.00, category: 'Lazer & Compras', accountId: 'card_itau', inst: '3/10' },
+        { id: 'd11', date: '2026-12-14', desc: 'Restaurante Praia', amount: -220.00, category: 'Restaurantes', accountId: 'card_itau' },
+        { id: 'd12', date: '2026-12-15', desc: 'Posto Shell', amount: -180.00, category: 'Transporte', accountId: 'card_itau' },
+        { id: 'd13', date: '2026-12-15', desc: 'Internet Fibra', amount: -129.90, category: 'Moradia', accountId: 'acc_inter' },
+        // Jan/2027 (projeção)
+        { id: 'j1', date: '2027-01-01', desc: 'Salário Mensal', amount: 7400.00, category: 'Salário', accountId: 'acc_itau' },
+        { id: 'j2', date: '2027-01-05', desc: 'Aluguel + Condomínio', amount: -2150.00, category: 'Moradia', accountId: 'acc_itau' },
+        { id: 'j3', date: '2027-01-13', desc: 'Notebook (Parcela)', amount: -450.00, category: 'Lazer & Compras', accountId: 'card_itau', inst: '4/10' }
+      ],
+      aiMessages: [
+        { role: 'assistant', text: 'Uhú! Eu sou o **Muru IA**. Pergunte sobre seus gastos de Dez/2026 ou diga: *"Gastei R$ 35 na padaria hoje"*.' }
+      ]
+    };
+
+    const appCharts = {};
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function norm(s) {
+      return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    }
+    function fmtBRL(v, showSign = false, raw = false) {
+      if (!raw && appState.privacy) return 'R$ *****';
+      const n = Number(v || 0);
+      const abs = Math.abs(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      if (n < 0) return `-${abs}`;
+      if (showSign && n > 0) return `+${abs}`;
+      return abs;
+    }
+    function fmtMonth(ym) {
+      const names = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+      const [y, m] = ym.split('-').map(Number);
+      return `${names[(m - 1 + 12) % 12]}/${y}`;
+    }
+    function shiftYm(ym, delta) {
+      const [y, m] = ym.split('-').map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+    function fmtDateBR(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}`;
+    }
+    function getCat(name) {
+      return appState.categories.find(c => c.name === name) || { name: name || 'Outros', icon: '📦', color: '#94A3B8', type: 'expense' };
+    }
+    function getAccName(id) {
+      const a = appState.accounts.find(x => x.id === id);
+      if (a) return a.name;
+      const c = appState.cards.find(x => x.id === id);
+      if (c) return c.name;
+      return 'Conta';
+    }
+    function isCard(id) {
+      return appState.cards.some(c => c.id === id);
+    }
+    function getMonthTxs(ym) {
+      return appState.transactions.filter(t => t.date.slice(0, 7) === ym).sort((a, b) => b.date.localeCompare(a.date));
+    }
+    function computeMetrics(ym) {
+      const txs = getMonthTxs(ym);
+      let income = 0, expense = 0, cardInvoice = 0;
+      const byCategory = {};
+      txs.forEach(t => {
+        if (t.amount >= 0) income += t.amount;
+        else {
+          const abs = Math.abs(t.amount);
+          expense += abs;
+          if (isCard(t.accountId)) cardInvoice += abs;
+          byCategory[t.category] = (byCategory[t.category] || 0) + abs;
+        }
+      });
+      return {
+        txs,
+        income,
+        expense,
+        result: income - expense,
+        cardInvoice,
+        totalBalance: appState.accounts.reduce((s, a) => s + a.balance, 0),
+        totalInvest: appState.investments.reduce((s, i) => s + i.amount, 0),
+        byCategory
+      };
+    }
+
+    function buildRadarAlerts(ym) {
+      const m = computeMetrics(ym);
+      const alerts = [];
+      // Duplicatas
+      const seen = new Map();
+      m.txs.forEach(t => {
+        if (t.amount >= 0) return;
+        const k = `${t.date}|${Math.abs(t.amount).toFixed(2)}|${norm(t.desc).trim()}`;
+        if (seen.has(k)) {
+          alerts.push({
+            id: `dup_${t.id}`,
+            severity: 'high',
+            title: 'Possível cobrança duplicada',
+            detail: `${t.desc} (${fmtBRL(Math.abs(t.amount), false, true)}) repetida em ${fmtDateBR(t.date)}.`,
+            action: 'Ver extrato',
+            go: () => { appState.filters.search = t.desc; muruSwitchTab('transactions'); }
+          });
+        } else seen.set(k, true);
+      });
+      // Tetos
+      Object.entries(appState.budgets).forEach(([cat, lim]) => {
+        const spent = m.byCategory[cat] || 0;
+        const pct = lim > 0 ? Math.round((spent / lim) * 100) : 0;
+        if (lim > 0 && spent > lim) {
+          alerts.push({
+            id: `over_${cat}`,
+            severity: 'high',
+            title: `Teto ultrapassado em ${cat}`,
+            detail: `${fmtBRL(spent, false, true)} de ${fmtBRL(lim, false, true)} (${pct}%).`,
+            action: 'Ver tetos',
+            go: () => muruSwitchTab('invest')
+          });
+        } else if (lim > 0 && pct >= 85) {
+          alerts.push({
+            id: `warn_${cat}`,
+            severity: 'warn',
+            title: `${cat} perto do limite`,
+            detail: `Já usou ${pct}% do teto mensal.`,
+            action: 'Ver tetos',
+            go: () => muruSwitchTab('invest')
+          });
+        }
+      });
+      // Assinaturas > 200
+      const activeSubs = appState.subscriptions.filter(s => s.active);
+      const subSum = activeSubs.reduce((s, x) => s + x.amount, 0);
+      if (subSum > 200) {
+        alerts.push({
+          id: 'subs_high',
+          severity: 'warn',
+          title: `${activeSubs.length} assinaturas ativas`,
+          detail: `Somam ${fmtBRL(subSum, false, true)}/mês.`,
+          action: 'Revisar',
+          go: () => muruSwitchTab('cards')
+        });
+      }
+      return alerts.filter(a => !appState.dismissedAlerts.includes(a.id));
+    }
+
+    let islandTimer = null;
+    function flashDynamicIsland(text) {
+      const island = document.getElementById('dynamic-island');
+      const msg = document.getElementById('island-msg');
+      if (!island || !msg) return;
+      msg.textContent = text;
+      msg.classList.remove('hidden');
+      island.classList.add('island-expand');
+      clearTimeout(islandTimer);
+      islandTimer = setTimeout(() => {
+        island.classList.remove('island-expand');
+        msg.classList.add('hidden');
+      }, 2400);
+    }
+
+    function destroyAppCharts() {
+      Object.keys(appCharts).forEach(k => {
+        try { appCharts[k].destroy(); } catch (e) {}
+        delete appCharts[k];
+      });
+    }
+
+    function renderBottomNav() {
+      const nav = document.getElementById('app-bottom-nav');
+      if (!nav) return;
+      nav.innerHTML = `<div class="grid grid-cols-6 gap-0.5">
+        ${APP_TABS.map(t => {
+          const active = appState.tab === t.id;
+          return `
+            <button onclick="muruSwitchTab('${t.id}')" class="flex flex-col items-center justify-center py-1.5 rounded-xl transition ${active ? 'text-violet-400 bg-violet-600/15' : 'm-text-dim hover:m-text-main'}">
+              <span class="text-[15px] leading-none">${t.icon}</span>
+              <span class="text-[9.5px] font-semibold mt-1 truncate max-w-full">${t.label}</span>
+            </button>
+          `;
+        }).join('')}
+      </div>`;
+    }
+
+    window.muruOwlClick = function() {
+      playOwlCall(false);
+      const btn = document.getElementById('app-owl-btn');
+      if (btn) {
+        btn.classList.remove('owl-chirping');
+        void btn.offsetWidth;
+        btn.classList.add('owl-chirping');
+        setTimeout(() => btn.classList.remove('owl-chirping'), 700);
+      }
+      if (appState.tab !== 'overview') muruSwitchTab('overview');
+    };
+
+    window.muruChangeMonth = function(delta) {
+      appState.month = shiftYm(appState.month, delta);
+      const lbl = document.getElementById('app-month-label');
+      if (lbl) lbl.textContent = fmtMonth(appState.month);
+      renderAppScreen();
+    };
+
+    window.muruToggleTheme = function() {
+      appState.dark = !appState.dark;
+      const root = document.getElementById('iphone-app');
+      if (root) root.classList.toggle('app-dark', appState.dark);
+      const ic = document.getElementById('app-theme-icon');
+      if (ic) ic.textContent = appState.dark ? '🌙' : '☀️';
+      renderAppScreen();
+    };
+
+    window.muruTogglePrivacy = function() {
+      appState.privacy = !appState.privacy;
+      document.getElementById('app-eye-open')?.classList.toggle('hidden', appState.privacy);
+      document.getElementById('app-eye-closed')?.classList.toggle('hidden', !appState.privacy);
+      renderAppScreen();
+    };
+
+    window.muruSwitchTab = function(tabId) {
+      appState.tab = tabId;
+      if (tabId !== 'overview') appState.editMode = false;
+      renderBottomNav();
+      renderAppScreen();
+      const body = document.getElementById('app-screen-body');
+      if (body) body.scrollTop = 0;
+    };
+
+    function renderAppScreen() {
+      destroyAppCharts();
+      renderBottomNav();
+      const body = document.getElementById('app-screen-body');
+      if (!body) return;
+      if (appState.tab === 'overview') renderAppOverview(body);
+      else if (appState.tab === 'transactions') renderAppTransactions(body);
+      else if (appState.tab === 'cards') renderAppCards(body);
+      else if (appState.tab === 'invest') renderAppInvest(body);
+      else if (appState.tab === 'ai') renderAppAI(body);
+      else if (appState.tab === 'settings') renderAppSettings(body);
+    }
+
+    /* --- ABA INÍCIO (EXATA DO PRINT) --- */
+    function renderAppOverview(body) {
+      const m = computeMetrics(appState.month);
+      const alerts = buildRadarAlerts(appState.month);
+      const greeting = appState.userName ? `Boa tarde, ${appState.userName}!` : 'Boa tarde!';
+
+      const modulesHtml = appState.overviewOrder.map((modId, idx) => {
+        const editBar = appState.editMode ? `
+          <div class="flex items-center justify-between pb-2 mb-2 border-b border-dashed border-violet-500/40 text-[10px] font-semibold text-violet-400">
+            <span>⋮⋮ Bloco ${idx + 1}</span>
+            <div class="flex gap-1">
+              <button onclick="muruMoveMod('${modId}', -1)" class="w-6 h-6 rounded-lg m-elev font-bold">↑</button>
+              <button onclick="muruMoveMod('${modId}', 1)" class="w-6 h-6 rounded-lg m-elev font-bold">↓</button>
+            </div>
+          </div>
+        ` : '';
+
+        if (modId === 'radar') {
+          return `
+            <div class="m-card p-3.5 space-y-2.5">
+              ${editBar}
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-violet-600/15 border border-violet-500/25 flex items-center justify-center text-base shrink-0">📡</div>
+                <div class="min-w-0">
+                  <div class="text-[13px] font-bold leading-tight m-text-main">Radar Inteligente do Muru</div>
+                  <div class="text-[10.5px] m-text-dim truncate">Vigilância de duplicatas, tetos e assinaturas</div>
+                </div>
+              </div>
+              <button onclick="muruAskAi('Faça uma análise dos meus alertas e principais gastos de ${fmtMonth(appState.month)}')" class="px-3 py-1.5 rounded-xl bg-violet-600/15 hover:bg-violet-600/25 border border-violet-500/25 text-violet-300 text-[11px] font-semibold transition">
+                Analisar com IA
+              </button>
+              ${alerts.length === 0 ? `
+                <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 flex items-center gap-2 text-[11px] font-medium leading-snug">
+                  <span class="shrink-0">✅</span>
+                  <span>Tudo tranquilo por aqui! Nenhuma cobrança duplicada ou teto estourado neste mês.</span>
+                </div>
+              ` : alerts.map((a, ai) => `
+                <div class="p-2.5 rounded-xl border ${a.severity === 'high' ? 'border-rose-500/30 bg-rose-500/10 text-rose-200' : 'border-amber-500/30 bg-amber-500/10 text-amber-200'} space-y-1">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="text-[11px] font-bold">${esc(a.title)}</div>
+                    <button onclick="muruDismissAlert('${a.id}')" class="text-[10px] opacity-70 hover:opacity-100">✕</button>
+                  </div>
+                  <div class="text-[10px] opacity-90">${appState.privacy ? esc(a.detail.replace(/R\$\s*[\d.,]+/g, 'R$ *****')) : esc(a.detail)}</div>
+                  <button onclick="window.__radarGo[${ai}]()" class="text-[10px] font-bold underline">${esc(a.action)} →</button>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        if (modId === 'cashflow') {
+          return `
+            <div class="m-card p-3.5 space-y-2">
+              ${editBar}
+              <div class="text-[13px] font-bold m-text-main">Fluxo de Caixa (6 meses)</div>
+              <div class="text-[10px] m-text-dim">Receitas vs. Despesas até ${fmtMonth(appState.month)}</div>
+              <div class="h-36 w-full relative"><canvas id="muru-chart-cf"></canvas></div>
+            </div>
+          `;
+        }
+
+        if (modId === 'categories') {
+          const entries = Object.entries(m.byCategory).sort((a, b) => b[1] - a[1]);
+          return `
+            <div class="m-card p-3.5 space-y-2">
+              ${editBar}
+              <div class="text-[13px] font-bold m-text-main">Gastos por Categoria</div>
+              ${entries.length === 0 ? `<div class="text-[11px] m-text-dim py-4 text-center">Sem despesas neste mês.</div>` : `
+                <div class="h-32 w-full relative"><canvas id="muru-chart-cat"></canvas></div>
+                <div class="space-y-1">
+                  ${entries.slice(0, 5).map(([name, val]) => {
+                    const c = getCat(name);
+                    return `
+                      <button onclick="muruFilterByCat('${esc(name)}')" class="w-full flex items-center justify-between text-[11px] px-1.5 py-1 rounded-lg hover:bg-white/5">
+                        <span class="truncate"><span class="inline-block w-2 h-2 rounded-full mr-1.5" style="background:${c.color}"></span>${c.icon} ${esc(name)}</span>
+                        <span class="font-semibold">${fmtBRL(val)}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          `;
+        }
+
+        // recent
+        return `
+          <div class="m-card p-3.5 space-y-2">
+            ${editBar}
+            <div class="flex items-center justify-between">
+              <div class="text-[13px] font-bold m-text-main">Últimos Lançamentos</div>
+              <button onclick="muruSwitchTab('transactions')" class="text-[10.5px] font-semibold text-violet-400">Ver todos →</button>
+            </div>
+            ${m.txs.length === 0 ? `<div class="text-[11px] m-text-dim py-4 text-center">Nenhum lançamento neste mês.</div>` : `
+              <div class="divide-y divide-white/5">
+                ${m.txs.slice(0, 5).map(t => {
+                  const c = getCat(t.category);
+                  const inc = t.amount >= 0;
+                  return `
+                    <div onclick="muruOpenTxModal('${t.id}')" class="py-2 flex items-center justify-between gap-2 cursor-pointer hover:bg-white/5 -mx-1 px-1 rounded-lg">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-8 h-8 rounded-xl m-elev flex items-center justify-center text-sm shrink-0">${c.icon}</span>
+                        <div class="min-w-0">
+                          <div class="text-[11.5px] font-semibold truncate m-text-main">${esc(t.desc)}</div>
+                          <div class="text-[9.5px] m-text-dim truncate">${fmtDateBR(t.date)} • ${esc(getAccName(t.accountId))}</div>
+                        </div>
+                      </div>
+                      <div class="text-[11.5px] font-bold shrink-0 ${inc ? 'text-emerald-400' : 'm-text-main'}">${fmtBRL(t.amount, true)}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+
+      window.__radarGo = alerts.map(a => a.go);
+
+      body.innerHTML = `
+        <div class="space-y-3 m-animate">
+          <div class="space-y-1">
+            <h2 class="text-[20px] font-extrabold tracking-tight flex items-center gap-1.5 m-text-main leading-tight">
+              <span>🌤️</span>
+              <span class="truncate">${esc(greeting)}</span>
+            </h2>
+            <p class="text-[11px] m-text-dim">Visão Geral • Resumo financeiro de ${fmtMonth(appState.month)}</p>
+            <div class="pt-1">
+              <button onclick="muruToggleEditMode()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition ${appState.editMode ? 'bg-emerald-600 text-white border-emerald-500' : 'm-elev m-border m-text-sub hover:border-violet-500/40'}">
+                ${appState.editMode ? '✓ Concluir' : '⊞ Organizar Início'}
+              </button>
+            </div>
+          </div>
+
+          <!-- Grade 2x2 de KPIs fixos -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="m-card p-3.5">
+              <div class="flex items-center justify-between text-[11px] m-text-sub">
+                <span>Saldo em Contas</span>
+                <span class="text-sm">🏦</span>
+              </div>
+              <div class="text-[17px] font-extrabold mt-2 m-text-main truncate">${fmtBRL(m.totalBalance)}</div>
+              <div class="text-[10px] m-text-dim mt-0.5">${appState.accounts.length} conta(s) ativa(s)</div>
+            </div>
+
+            <div class="m-card p-3.5">
+              <div class="flex items-center justify-between text-[11px] m-text-sub">
+                <span>Faturas do Mês</span>
+                <span class="text-sm">💳</span>
+              </div>
+              <div class="text-[17px] font-extrabold mt-2 text-amber-400 truncate">${fmtBRL(m.cardInvoice)}</div>
+              <div class="text-[10px] m-text-dim mt-0.5">${appState.cards.length} cartão(ões)</div>
+            </div>
+
+            <div class="m-card p-3.5">
+              <div class="flex items-center justify-between text-[11px] m-text-sub">
+                <span>Investimentos</span>
+                <span class="text-sm">📈</span>
+              </div>
+              <div class="text-[17px] font-extrabold mt-2 text-violet-400 truncate">${fmtBRL(m.totalInvest)}</div>
+              <div class="text-[10px] m-text-dim mt-0.5">${appState.investments.length} ativo(s)</div>
+            </div>
+
+            <div class="m-card p-3.5">
+              <div class="flex items-center justify-between text-[11px] m-text-sub">
+                <span>Resultado do Mês</span>
+                <span class="text-xs">${m.result >= 0 ? '🟢' : '🔴'}</span>
+              </div>
+              <div class="text-[17px] font-extrabold mt-2 truncate ${m.result >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtBRL(m.result, true)}</div>
+              <div class="text-[10px] m-text-dim mt-0.5 truncate">Entrou ${fmtBRL(m.income)}</div>
+            </div>
+          </div>
+
+          <!-- Blocos reorganizáveis -->
+          <div class="space-y-3">${modulesHtml}</div>
+        </div>
+      `;
+
+      // Gráficos Chart.js
+      if (typeof Chart !== 'undefined') {
+        const textCol = appState.dark ? '#94A3B8' : '#475569';
+        const gridCol = appState.dark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.08)';
+        const cfEl = document.getElementById('muru-chart-cf');
+        if (cfEl) {
+          const labels = [], incD = [], expD = [];
+          for (let i = -5; i <= 0; i++) {
+            const ym = shiftYm(appState.month, i);
+            const mm = computeMetrics(ym);
+            labels.push(fmtMonth(ym).split('/')[0]);
+            incD.push(mm.income);
+            expD.push(mm.expense);
+          }
+          appCharts.cf = new Chart(cfEl, {
+            type: 'bar',
+            data: {
+              labels,
+              datasets: [
+                { label: 'Receitas', data: incD, backgroundColor: '#10B981', borderRadius: 4, maxBarThickness: 18 },
+                { label: 'Despesas', data: expD, backgroundColor: '#8B5CF6', borderRadius: 4, maxBarThickness: 18 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { labels: { color: textCol, boxWidth: 8, font: { size: 9 } } } },
+              scales: {
+                x: { ticks: { color: textCol, font: { size: 9 } }, grid: { display: false } },
+                y: { ticks: { color: textCol, font: { size: 9 }, callback: v => appState.privacy ? '***' : `${Math.round(v/1000)}k` }, grid: { color: gridCol } }
+              }
+            }
+          });
+        }
+        const catEl = document.getElementById('muru-chart-cat');
+        const entries = Object.entries(m.byCategory).sort((a, b) => b[1] - a[1]);
+        if (catEl && entries.length) {
+          appCharts.cat = new Chart(catEl, {
+            type: 'doughnut',
+            data: {
+              labels: entries.map(([n]) => n),
+              datasets: [{ data: entries.map(([, v]) => v), backgroundColor: entries.map(([n]) => getCat(n).color), borderWidth: 0 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { display: false } } }
+          });
+        }
+      }
+    }
+
+    window.muruToggleEditMode = function() {
+      appState.editMode = !appState.editMode;
+      renderAppOverview(document.getElementById('app-screen-body'));
+    };
+    window.muruMoveMod = function(id, dir) {
+      const i = appState.overviewOrder.indexOf(id);
+      const j = i + dir;
+      if (i < 0 || j < 0 || j >= appState.overviewOrder.length) return;
+      [appState.overviewOrder[i], appState.overviewOrder[j]] = [appState.overviewOrder[j], appState.overviewOrder[i]];
+      renderAppOverview(document.getElementById('app-screen-body'));
+    };
+    window.muruDismissAlert = function(id) {
+      appState.dismissedAlerts.push(id);
+      renderAppOverview(document.getElementById('app-screen-body'));
+    };
+    window.muruFilterByCat = function(name) {
+      appState.filters = { search: '', type: 'expense', category: name, accountId: 'all' };
+      muruSwitchTab('transactions');
+    };
+
+    /* --- ABA EXTRATO --- */
+    function renderAppTransactions(body) {
+      const f = appState.filters;
+      const list = getMonthTxs(appState.month).filter(t => {
+        if (f.type === 'income' && t.amount < 0) return false;
+        if (f.type === 'expense' && t.amount >= 0) return false;
+        if (f.category !== 'all' && t.category !== f.category) return false;
+        if (f.accountId !== 'all' && t.accountId !== f.accountId) return false;
+        if (f.search && !norm(`${t.desc} ${t.category}`).includes(norm(f.search))) return false;
+        return true;
+      });
+      const hasF = f.search || f.type !== 'all' || f.category !== 'all' || f.accountId !== 'all';
+
+      body.innerHTML = `
+        <div class="space-y-2.5 m-animate">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-extrabold m-text-main">Extrato • ${fmtMonth(appState.month)}</h2>
+            ${hasF ? `<button onclick="muruClearFilters()" class="text-[10px] font-bold text-violet-400">Limpar</button>` : ''}
+          </div>
+          <input value="${esc(f.search)}" oninput="appState.filters.search=this.value; renderAppTransactions(document.getElementById('app-screen-body'));" placeholder="Buscar lançamento..." class="w-full rounded-xl m-elev px-3 py-2 text-xs outline-none m-text-main" />
+          <div class="grid grid-cols-2 gap-2">
+            <select onchange="appState.filters.type=this.value; renderAppTransactions(document.getElementById('app-screen-body'));" class="rounded-xl m-elev px-2.5 py-1.5 text-[11px] m-text-main outline-none">
+              <option value="all" ${f.type === 'all' ? 'selected' : ''}>Todos tipos</option>
+              <option value="income" ${f.type === 'income' ? 'selected' : ''}>Receitas</option>
+              <option value="expense" ${f.type === 'expense' ? 'selected' : ''}>Despesas</option>
+            </select>
+            <select onchange="appState.filters.category=this.value; renderAppTransactions(document.getElementById('app-screen-body'));" class="rounded-xl m-elev px-2.5 py-1.5 text-[11px] m-text-main outline-none">
+              <option value="all">Categorias</option>
+              ${appState.categories.map(c => `<option value="${esc(c.name)}" ${f.category === c.name ? 'selected' : ''}>${c.icon} ${esc(c.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="m-card divide-y divide-white/5 overflow-hidden">
+            ${list.length === 0 ? `<div class="p-6 text-center text-xs m-text-dim">Nenhum lançamento encontrado.</div>` : list.map(t => {
+              const inc = t.amount >= 0;
+              return `
+                <div class="p-3 space-y-1.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-xs font-semibold truncate m-text-main">${esc(t.desc)} ${t.inst ? `<span class="text-[9px] px-1 py-0.5 rounded bg-violet-500/20 text-violet-300">${t.inst}</span>` : ''}</div>
+                      <div class="text-[10px] m-text-dim">${fmtDateBR(t.date)} • ${esc(getAccName(t.accountId))}</div>
+                    </div>
+                    <div class="text-xs font-bold shrink-0 ${inc ? 'text-emerald-400' : 'm-text-main'}">${fmtBRL(t.amount, true)}</div>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <select onchange="muruQuickCat('${t.id}', this.value)" class="m-elev rounded-lg px-2 py-0.5 text-[10px] m-text-sub outline-none">
+                      ${appState.categories.filter(c => c.type === (inc ? 'income' : 'expense') || c.name === t.category).map(c => `<option value="${esc(c.name)}" ${c.name === t.category ? 'selected' : ''}>${c.icon} ${esc(c.name)}</option>`).join('')}
+                    </select>
+                    <div class="flex gap-1.5">
+                      <button onclick="muruOpenTxModal('${t.id}')" class="text-[10px] text-violet-400 font-semibold">Editar</button>
+                      <button onclick="muruDeleteTx('${t.id}')" class="text-[10px] text-rose-400 font-semibold">Excluir</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+    window.muruClearFilters = function() {
+      appState.filters = { search: '', type: 'all', category: 'all', accountId: 'all' };
+      renderAppTransactions(document.getElementById('app-screen-body'));
+    };
+    window.muruQuickCat = function(id, cat) {
+      const t = appState.transactions.find(x => x.id === id);
+      if (t) t.category = cat;
+      flashDynamicIsland('Categoria atualizada');
+    };
+    window.muruDeleteTx = function(id) {
+      appState.transactions = appState.transactions.filter(x => x.id !== id);
+      muruCloseModal();
+      renderAppScreen();
+      flashDynamicIsland('Lançamento excluído');
+    };
+
+    /* --- ABA CARTÕES --- */
+    function renderAppCards(body) {
+      const mTxs = getMonthTxs(appState.month);
+      const subSum = appState.subscriptions.filter(s => s.active).reduce((s, x) => s + x.amount, 0);
+      body.innerHTML = `
+        <div class="space-y-3 m-animate">
+          <h2 class="text-base font-extrabold m-text-main">Cartões & Assinaturas</h2>
+          ${appState.cards.map(c => {
+            const inv = mTxs.filter(t => t.accountId === c.id && t.amount < 0).reduce((s, t) => s + Math.abs(t.amount), 0);
+            const pct = Math.min(100, Math.round((inv / c.limit) * 100));
+            return `
+              <div class="m-card p-3.5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <div class="text-xs font-bold m-text-main">💳 ${esc(c.name)}</div>
+                    <div class="text-[10px] m-text-dim">Final ••${c.last4} • Fecha ${c.closeDay} • Vence ${c.dueDay}</div>
+                  </div>
+                  <div class="text-sm font-extrabold text-amber-400">${fmtBRL(inv)}</div>
+                </div>
+                <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                  <div class="h-full rounded-full ${pct >= 85 ? 'bg-rose-500' : 'bg-violet-500'}" style="width:${pct}%"></div>
+                </div>
+                <div class="flex justify-between text-[10px] m-text-dim">
+                  <span>Uso: ${pct}%</span>
+                  <span>Limite: ${fmtBRL(c.limit)}</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+
+          <div class="m-card p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-bold m-text-main">Assinaturas Ativas</div>
+              <div class="text-[11px] font-bold text-violet-400">${fmtBRL(subSum)}/mês</div>
+            </div>
+            <div class="space-y-1.5">
+              ${appState.subscriptions.map(s => `
+                <div class="p-2 rounded-xl m-elev flex items-center justify-between gap-2 ${s.active ? '' : 'opacity-50'}">
+                  <div class="min-w-0">
+                    <div class="text-[11px] font-semibold truncate m-text-main">${esc(s.name)}</div>
+                    <div class="text-[9.5px] m-text-dim">Dia ${s.day} • ${fmtBRL(s.amount)}</div>
+                  </div>
+                  <div class="flex gap-1 shrink-0">
+                    <button onclick="muruLaunchSub('${s.id}')" class="px-2 py-0.5 rounded-lg bg-violet-600/20 text-violet-300 text-[9.5px] font-bold">Lançar</button>
+                    <button onclick="muruToggleSub('${s.id}')" class="px-2 py-0.5 rounded-lg m-card text-[9.5px] font-semibold m-text-sub">${s.active ? 'Pausar' : 'Ativar'}</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="m-card p-3.5 space-y-1.5">
+            <div class="text-xs font-bold m-text-main">Parcelamentos</div>
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="m-text-sub">Notebook (Parcela 3/10)</span>
+              <span class="font-bold m-text-main">${fmtBRL(450)}/mês</span>
+            </div>
+            <div class="text-[10px] m-text-dim">Restam 7 parcelas (${fmtBRL(3150)})</div>
+          </div>
+        </div>
+      `;
+    }
+    window.muruToggleSub = function(id) {
+      const s = appState.subscriptions.find(x => x.id === id);
+      if (s) s.active = !s.active;
+      renderAppCards(document.getElementById('app-screen-body'));
+    };
+    window.muruLaunchSub = function(id) {
+      const s = appState.subscriptions.find(x => x.id === id);
+      if (!s) return;
+      appState.transactions.push({
+        id: 'tx_' + Date.now(),
+        date: `${appState.month}-${String(s.day).padStart(2, '0')}`,
+        desc: s.name,
+        amount: -Math.abs(s.amount),
+        category: s.category,
+        accountId: s.accountId
+      });
+      flashDynamicIsland(`Lançado: ${s.name}`);
+      renderAppCards(document.getElementById('app-screen-body'));
+    };
+
+    /* --- ABA INVESTIR & TETOS --- */
+    function calcSimTotal() {
+      const { initial, monthly, months, cdiPct } = appState.sim;
+      const r = Math.pow(1 + 0.1125 * (cdiPct / 100), 1 / 12) - 1;
+      let total = initial;
+      for (let i = 0; i < months; i++) total = total * (1 + r) + monthly;
+      return total;
+    }
+    function renderAppInvest(body) {
+      const m = computeMetrics(appState.month);
+      body.innerHTML = `
+        <div class="space-y-3 m-animate">
+          <div>
+            <h2 class="text-base font-extrabold m-text-main">Investimentos & Tetos</h2>
+            <p class="text-[11px] m-text-dim">Carteira: <b class="text-violet-400">${fmtBRL(m.totalInvest)}</b></p>
+          </div>
+          <div class="space-y-1.5">
+            ${appState.investments.map(i => `
+              <div class="m-card p-3 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-bold m-text-main">${esc(i.name)}</div>
+                  <div class="text-[10px] m-text-dim">${esc(i.type)} • ${esc(i.institution)}</div>
+                </div>
+                <div class="text-xs font-extrabold text-violet-400">${fmtBRL(i.amount)}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="m-card p-3.5 space-y-2">
+            <div class="text-xs font-bold m-text-main">Simulador CDI</div>
+            <div class="grid grid-cols-2 gap-2 text-[10.5px]">
+              <label class="m-text-dim">Inicial (R$)
+                <input type="number" value="${appState.sim.initial}" oninput="appState.sim.initial=Number(this.value||0); document.getElementById('m-sim-out').textContent=fmtBRL(calcSimTotal());" class="w-full mt-0.5 rounded-lg m-elev px-2 py-1 m-text-main outline-none" />
+              </label>
+              <label class="m-text-dim">Aporte/mês
+                <input type="number" value="${appState.sim.monthly}" oninput="appState.sim.monthly=Number(this.value||0); document.getElementById('m-sim-out').textContent=fmtBRL(calcSimTotal());" class="w-full mt-0.5 rounded-lg m-elev px-2 py-1 m-text-main outline-none" />
+              </label>
+            </div>
+            <div class="flex items-center justify-between pt-1.5 border-t m-border">
+              <span class="text-[10.5px] m-text-dim">Em ${appState.sim.months} meses (${appState.sim.cdiPct}% CDI)</span>
+              <span id="m-sim-out" class="text-sm font-extrabold text-emerald-400">${fmtBRL(calcSimTotal())}</span>
+            </div>
+          </div>
+
+          <div class="m-card p-3.5 space-y-2">
+            <div class="text-xs font-bold m-text-main">Tetos Mensais (clique para ajustar)</div>
+            <div class="space-y-2">
+              ${Object.entries(appState.budgets).map(([cat, lim]) => {
+                const spent = m.byCategory[cat] || 0;
+                const pct = lim > 0 ? Math.min(100, Math.round((spent / lim) * 100)) : 0;
+                const over = spent > lim;
+                return `
+                  <button onclick="muruOpenBudgetModal('${esc(cat)}')" class="w-full text-left p-2.5 rounded-xl m-elev space-y-1">
+                    <div class="flex justify-between text-[11px]">
+                      <span class="font-semibold m-text-main">${getCat(cat).icon} ${esc(cat)}</span>
+                      <span class="${over ? 'text-rose-400 font-bold' : 'm-text-dim'}">${pct}%</span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                      <div class="h-full rounded-full ${over ? 'bg-rose-500' : pct >= 85 ? 'bg-amber-400' : 'bg-emerald-500'}" style="width:${pct}%"></div>
+                    </div>
+                    <div class="flex justify-between text-[9.5px] m-text-dim">
+                      <span>${fmtBRL(spent)}</span>
+                      <span>Teto ${fmtBRL(lim)}</span>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.muruOpenBudgetModal = function(cat) {
+      const cur = appState.budgets[cat] || 0;
+      muruOpenModal(`
+        <form onsubmit="muruSaveBudget(event, '${esc(cat)}')" class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold m-text-main">Teto: ${esc(cat)}</h3>
+            <button type="button" onclick="muruCloseModal()" class="m-text-dim text-sm">✕</button>
+          </div>
+          <input id="m-bud-val" type="number" step="0.01" value="${cur}" class="w-full rounded-xl m-elev px-3 py-2 text-sm font-bold m-text-main outline-none" />
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="muruCloseModal()" class="px-3 py-1.5 rounded-xl m-elev text-xs m-text-sub">Cancelar</button>
+            <button type="submit" class="px-4 py-1.5 rounded-xl bg-violet-600 text-white text-xs font-bold">Salvar</button>
+          </div>
+        </form>
+      `);
+    };
+    window.muruSaveBudget = function(e, cat) {
+      e.preventDefault();
+      appState.budgets[cat] = Math.max(0, Number(document.getElementById('m-bud-val').value || 0));
+      muruCloseModal();
+      renderAppInvest(document.getElementById('app-screen-body'));
+      flashDynamicIsland(`Teto de ${cat} salvo`);
+    };
+
+    /* --- ABA IA --- */
+    function renderAppAI(body) {
+      const agents = [
+        { id: 'general', label: '🦉 Consultor' },
+        { id: 'hunter', label: '🔍 Caça-Desperdícios' },
+        { id: 'planner', label: '🎯 Planejador' }
+      ];
+      body.innerHTML = `
+        <div class="flex flex-col h-full gap-2.5 m-animate">
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+            ${agents.map(a => `<button onclick="appState.aiAgent='${a.id}'; renderAppAI(document.getElementById('app-screen-body'));" class="px-2.5 py-1.5 rounded-xl text-[10.5px] font-semibold whitespace-nowrap ${appState.aiAgent === a.id ? 'bg-violet-600 text-white' : 'm-card m-text-sub'}">${a.label}</button>`).join('')}
+          </div>
+          <div id="m-ai-scroll" class="flex-1 overflow-y-auto no-scrollbar space-y-2 pr-0.5">
+            ${appState.aiMessages.map(msg => `
+              <div class="flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}">
+                <div class="max-w-[88%] rounded-2xl px-3 py-2 text-[11.5px] leading-relaxed ${msg.role === 'user' ? 'bg-violet-600 text-white' : 'm-card m-text-main'}">
+                  ${esc(msg.text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="flex gap-1 overflow-x-auto no-scrollbar shrink-0">
+            <button onclick="muruAskAi('Resumo de ${fmtMonth(appState.month)}')" class="px-2 py-1 rounded-full m-elev text-[10px] m-text-sub whitespace-nowrap">Resumo</button>
+            <button onclick="muruAskAi('Gastei R$ 35 na padaria hoje')" class="px-2 py-1 rounded-full m-elev text-[10px] m-text-sub whitespace-nowrap">+ Lançar café</button>
+          </div>
+          <form onsubmit="event.preventDefault(); muruSendAi();" class="flex gap-1.5 shrink-0">
+            <input id="m-ai-in" placeholder="Pergunte ou registre..." class="flex-1 rounded-xl m-card px-3 py-2 text-xs m-text-main outline-none" />
+            <button type="submit" class="px-3 rounded-xl bg-violet-600 text-white text-xs font-bold">↑</button>
+          </form>
+        </div>
+      `;
+      const sc = document.getElementById('m-ai-scroll');
+      if (sc) sc.scrollTop = sc.scrollHeight;
+    }
+
+    window.muruAskAi = function(text) {
+      muruSwitchTab('ai');
+      setTimeout(() => {
+        const inp = document.getElementById('m-ai-in');
+        if (inp) { inp.value = text; muruSendAi(); }
+      }, 60);
+    };
+
+    window.muruSendAi = function() {
+      const inp = document.getElementById('m-ai-in');
+      const txt = (inp?.value || '').trim();
+      if (!txt) return;
+      inp.value = '';
+      appState.aiMessages.push({ role: 'user', text: txt });
+      const parsed = parseNotifText(txt);
+      if (parsed.amount > 0 && /gastei|paguei|comprei|recebi/i.test(txt)) {
+        appState.transactions.push({
+          id: 'tx_' + Date.now(),
+          date: `${appState.month}-16`,
+          desc: parsed.desc,
+          amount: parsed.type === 'income' ? parsed.amount : -parsed.amount,
+          category: parsed.category,
+          accountId: parsed.accountId
+        });
+        flashDynamicIsland(`Registrado: ${fmtBRL(parsed.amount, false, true)}`);
+        appState.aiMessages.push({ role: 'assistant', text: `Pronto! Registrei **${parsed.desc}** (${fmtBRL(parsed.amount, false, true)}) em *${parsed.category}*.` });
+      } else {
+        const m = computeMetrics(appState.month);
+        const alerts = buildRadarAlerts(appState.month);
+        appState.aiMessages.push({
+          role: 'assistant',
+          text: `Em **${fmtMonth(appState.month)}**: entrou **${fmtBRL(m.income, false, true)}**, saiu **${fmtBRL(m.expense, false, true)}** e o resultado está em **${fmtBRL(m.result, true, true)}**. ${alerts.length ? `Há ${alerts.length} alerta(s) no Radar.` : 'Nenhum alerta no Radar!'}`
+        });
+      }
+      renderAppAI(document.getElementById('app-screen-body'));
+    };
+
+    /* --- ABA AJUSTES --- */
+    function renderAppSettings(body) {
+      body.innerHTML = `
+        <div class="space-y-3 m-animate">
+          <h2 class="text-base font-extrabold m-text-main">Ajustes</h2>
+          <div class="m-card p-3.5 space-y-2.5">
+            <label class="block text-[11px] font-semibold m-text-sub">Seu nome (saudação)</label>
+            <div class="flex gap-2">
+              <input id="m-set-name" value="${esc(appState.userName)}" placeholder="Ex.: Gustavo" class="flex-1 rounded-xl m-elev px-3 py-1.5 text-xs m-text-main outline-none" />
+              <button onclick="appState.userName=document.getElementById('m-set-name').value.trim(); flashDynamicIsland('Nome salvo!');" class="px-3 rounded-xl bg-violet-600 text-white text-xs font-bold">Salvar</button>
+            </div>
+          </div>
+          <div class="m-card p-3.5 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold m-text-main">Tema escuro</span>
+              <button onclick="muruToggleTheme()" class="px-3 py-1 rounded-lg m-elev text-[11px] font-semibold m-text-sub">${appState.dark ? '🌙 Escuro' : '☀️ Claro'}</button>
+            </div>
+            <div class="flex items-center justify-between text-xs pt-2 border-t m-border">
+              <span class="font-semibold m-text-main">Privacidade (R$ *****)</span>
+              <button onclick="muruTogglePrivacy()" class="px-3 py-1 rounded-lg ${appState.privacy ? 'bg-violet-600 text-white' : 'm-elev m-text-sub'} text-[11px] font-semibold">${appState.privacy ? 'Ativo' : 'Desativado'}</button>
+            </div>
+          </div>
+          <button onclick="document.getElementById('sobre-coruja').scrollIntoView({behavior:'smooth'})" class="w-full m-card p-3.5 text-left flex items-center justify-between text-xs font-semibold m-text-main">
+            <span>🦉 Sobre a Murucututu</span>
+            <span class="m-text-dim">→</span>
+          </button>
+        </div>
+      `;
+    }
+
+    /* --- MODAL INTERNO (+ NOVO / EDITAR) --- */
+    function muruOpenModal(html) {
+      const root = document.getElementById('app-modal-root');
+      const panel = document.getElementById('app-modal-panel');
+      if (!root || !panel) return;
+      panel.innerHTML = html;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+    }
+    window.muruCloseModal = function() {
+      const root = document.getElementById('app-modal-root');
+      if (!root) return;
+      root.classList.add('hidden');
+      root.classList.remove('flex');
+    };
+
+    window.muruOpenTxModal = function(idOrPrefill = null) {
+      const existing = typeof idOrPrefill === 'string' ? appState.transactions.find(t => t.id === idOrPrefill) : null;
+      const pre = (idOrPrefill && typeof idOrPrefill === 'object') ? idOrPrefill : {};
+      const src = existing || pre;
+      const isInc = existing ? existing.amount >= 0 : src.type === 'income';
+      const absAmt = src.amount != null ? Math.abs(Number(src.amount)) : 0;
+      const accOpts = [
+        ...appState.accounts.map(a => `<option value="${a.id}" ${(src.accountId || 'acc_itau') === a.id ? 'selected' : ''}>🏦 ${esc(a.name)}</option>`),
+        ...appState.cards.map(c => `<option value="${c.id}" ${src.accountId === c.id ? 'selected' : ''}>💳 ${esc(c.name)}</option>`)
+      ].join('');
+
+      muruOpenModal(`
+        <form onsubmit="muruSaveTx(event, '${existing ? existing.id : ''}')" class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold m-text-main">${existing ? 'Editar Lançamento' : 'Novo Lançamento'}</h3>
+            <button type="button" onclick="muruCloseModal()" class="m-text-dim text-sm">✕</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer"><input type="radio" name="m-tx-type" value="expense" class="peer sr-only" ${!isInc ? 'checked' : ''} /><div class="py-1.5 text-center rounded-xl m-elev text-[11px] font-bold m-text-sub peer-checked:bg-rose-600 peer-checked:text-white">Despesa</div></label>
+            <label class="cursor-pointer"><input type="radio" name="m-tx-type" value="income" class="peer sr-only" ${isInc ? 'checked' : ''} /><div class="py-1.5 text-center rounded-xl m-elev text-[11px] font-bold m-text-sub peer-checked:bg-emerald-600 peer-checked:text-white">Receita</div></label>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="m-tx-amt" type="number" step="0.01" required value="${absAmt > 0 ? absAmt.toFixed(2) : ''}" placeholder="Valor (R$)" class="rounded-xl m-elev px-3 py-2 text-xs font-bold m-text-main outline-none" />
+            <input id="m-tx-date" type="date" required value="${src.date || `${appState.month}-16`}" class="rounded-xl m-elev px-2 py-2 text-[11px] m-text-main outline-none" />
+          </div>
+          <input id="m-tx-desc" required value="${esc(src.desc || '')}" placeholder="Descrição (ex.: Café, Mercado)" class="w-full rounded-xl m-elev px-3 py-2 text-xs m-text-main outline-none" />
+          <div class="grid grid-cols-2 gap-2">
+            <select id="m-tx-cat" class="rounded-xl m-elev px-2.5 py-2 text-[11px] m-text-main outline-none">
+              ${appState.categories.map(c => `<option value="${esc(c.name)}" ${(src.category || 'Mercado') === c.name ? 'selected' : ''}>${c.icon} ${esc(c.name)}</option>`).join('')}
+            </select>
+            <select id="m-tx-acc" class="rounded-xl m-elev px-2.5 py-2 text-[11px] m-text-main outline-none">${accOpts}</select>
+          </div>
+          ${!existing ? `
+            <button type="button" onclick="muruAddDuplicateAlertTest()" class="w-full py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-300 text-[10.5px] font-semibold">
+              ⚡ Gerar alerta de teste (duplicata no Radar)
+            </button>
+          ` : ''}
+          <div class="flex items-center justify-between pt-1">
+            ${existing ? `<button type="button" onclick="muruDeleteTx('${existing.id}')" class="text-xs font-semibold text-rose-400">Excluir</button>` : '<span></span>'}
+            <div class="flex gap-2">
+              <button type="button" onclick="muruCloseModal()" class="px-3 py-1.5 rounded-xl m-elev text-xs m-text-sub">Cancelar</button>
+              <button type="submit" class="px-4 py-1.5 rounded-xl bg-violet-600 text-white text-xs font-bold">${existing ? 'Salvar' : 'Adicionar'}</button>
+            </div>
+          </div>
+        </form>
+      `);
+    };
+
+    window.muruAddDuplicateAlertTest = function() {
+      appState.transactions.push({
+        id: 'dup_' + Date.now(),
+        date: `${appState.month}-08`,
+        desc: 'iFood - Jantar',
+        amount: -94.90,
+        category: 'Restaurantes',
+        accountId: 'card_nu'
+      });
+      muruCloseModal();
+      muruSwitchTab('overview');
+      flashDynamicIsland('⚠️ Duplicata detectada!');
+    };
+
+    window.muruSaveTx = function(e, existingId) {
+      e.preventDefault();
+      const type = document.querySelector('input[name="m-tx-type"]:checked')?.value || 'expense';
+      const amt = Math.abs(Number(document.getElementById('m-tx-amt').value || 0));
+      if (!amt) return;
+      const item = {
+        date: document.getElementById('m-tx-date').value,
+        desc: document.getElementById('m-tx-desc').value.trim(),
+        amount: type === 'income' ? amt : -amt,
+        category: document.getElementById('m-tx-cat').value,
+        accountId: document.getElementById('m-tx-acc').value
+      };
+      if (existingId) {
+        const idx = appState.transactions.findIndex(t => t.id === existingId);
+        if (idx >= 0) appState.transactions[idx] = { ...appState.transactions[idx], ...item };
+      } else {
+        appState.transactions.push({ id: 'tx_' + Date.now(), ...item });
+      }
+      muruCloseModal();
+      renderAppScreen();
+      flashDynamicIsland(existingId ? 'Atualizado!' : `Adicionado: ${fmtBRL(amt, false, true)}`);
+    };
+
+    /* =========================================================================
+       SIMULADOR DE NOTIFICAÇÕES (SEÇÃO #notificacoes)
+       ========================================================================= */
+    const NOTIF_EXAMPLES = [
+      'Você recebeu um Pix de R$ 245,00 de Mariana Souza em sua conta Itaú hoje.',
+      'Pix enviado: R$ 82,50 para Padaria Pão Dourado (Inter).',
+      'Compra aprovada no cartão final 4821: R$ 134,90 em Supermercado Zona Sul.',
+      'Pagamento de boleto efetuado: Energia Light no valor de R$ 189,40.'
+    ];
+
+    function parseNotifText(text) {
+      const s = String(text || '');
+      const n = norm(s);
+      const isInc = /(recebeu|recebido|deposito|estorno|reembolso|salario)/.test(n);
+      const type = isInc ? 'income' : 'expense';
+      let amount = 0;
+      const mv = s.match(/R\$\s*([\d.,]+)/i) || s.match(/([\d]+[.,]\d{2})/);
+      if (mv) {
+        const cleaned = mv[1].includes(',') && mv[1].includes('.') ? mv[1].replace(/\./g, '').replace(',', '.') : mv[1].replace(',', '.');
+        amount = Math.abs(Number(cleaned) || 0);
+      }
+      let desc = 'Lançamento';
+      const md = s.match(/(?:em|para|de)\s+([A-ZÀ-Ú][\wÀ-ú\s&.'-]{2,32})/i);
+      if (md) desc = md[1].replace(/\b(no valor|em sua|hoje|valor)\b.*$/i, '').trim();
+      else if (s.trim()) desc = s.trim().slice(0, 32);
+
+      let accountId = 'acc_itau';
+      if (/4821|nubank/.test(n)) accountId = 'card_nu';
+      else if (/9034|black/.test(n)) accountId = 'card_itau';
+      else if (/inter/.test(n)) accountId = 'acc_inter';
+
+      let category = type === 'income' ? 'Renda Extra' : 'Outros';
+      for (const c of appState.categories) {
+        if (c.type !== type) continue;
+        if (c.keywords && c.keywords.split(',').some(k => k && n.includes(norm(k.trim())))) {
+          category = c.name;
+          break;
+        }
+      }
+      return { type, amount, desc, category, accountId, date: `${appState.month}-16` };
+    }
+
+    window.fillSimExample = function(idx) {
+      const el = document.getElementById('sim-notif-input');
+      if (el) { el.value = NOTIF_EXAMPLES[idx]; updateNotifPreview(); }
+    };
+
+    window.updateNotifPreview = function() {
+      const text = document.getElementById('sim-notif-input')?.value || '';
+      const p = parseNotifText(text);
+      const box = document.getElementById('sim-notif-preview');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="p-2.5 rounded-xl site-card"><div class="text-[10px] site-dim">Tipo</div><div class="font-bold mt-0.5 ${p.type === 'income' ? 'text-emerald-400' : 'text-rose-400'}">${p.type === 'income' ? 'Receita' : 'Despesa'}</div></div>
+        <div class="p-2.5 rounded-xl site-card"><div class="text-[10px] site-dim">Valor</div><div class="font-bold mt-0.5">${fmtBRL(p.amount, false, true)}</div></div>
+        <div class="p-2.5 rounded-xl site-card"><div class="text-[10px] site-dim">Descrição</div><div class="font-bold mt-0.5 truncate">${esc(p.desc)}</div></div>
+        <div class="p-2.5 rounded-xl site-card"><div class="text-[10px] site-dim">Categoria</div><div class="font-bold mt-0.5 truncate">${getCat(p.category).icon} ${esc(p.category)}</div></div>
+      `;
+    };
+
+    window.sendSimToIphone = function() {
+      const text = document.getElementById('sim-notif-input')?.value || NOTIF_EXAMPLES[2];
+      const parsed = parseNotifText(text);
+      document.getElementById('topo').scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => {
+        flashDynamicIsland('Notificação recebida');
+        muruOpenTxModal(parsed);
+      }, 450);
+    };
+
+    window.copyGenericShortcut = function(kind) {
+      const url = kind === 'ios'
+        ? 'https://seu-app/?quick=1&type=expense&amount=[Valor]&desc=[Local]&card=[Cartao]'
+        : 'https://seu-app/?auto_text=[TextoDaNotificacao]';
+      try {
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url);
+        else {
+          const ta = document.createElement('textarea');
+          ta.value = url;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        showSiteToast('Modelo de URL copiado!', 'emerald');
+      } catch (e) {}
+    };
+
+    window.copyContact = function(value, label) {
+      try {
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(value);
+        else {
+          const ta = document.createElement('textarea');
+          ta.value = value;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        showSiteToast(`${label} copiado!`, 'emerald');
+      } catch (e) {
+        showSiteToast('Não foi possível copiar automaticamente.', 'amber');
+      }
+    };
+
+    /* =========================================================================
+       INICIALIZAÇÃO
+       ========================================================================= */
+    function initLanding() {
+      loadSiteTheme();
+      const owl = getOwlMascotSVG();
+      ['nav-owl-mount', 'app-owl-mount', 'footer-owl-mount'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = owl;
+      });
+      setSectionOwlVariant('adult');
+      fillSimExample(2);
+      renderAppScreen();
+
+      // Animação suave ao rolar
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(entries => {
+          entries.forEach(en => {
+            if (en.isIntersecting) {
+              en.target.classList.add('is-visible');
+              io.unobserve(en.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+      } else {
+        document.querySelectorAll('.reveal').forEach(el => el.classList.add('is-visible'));
+      }
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initLanding);
+    else initLanding();
+  </script>
+</body>
+</html>
